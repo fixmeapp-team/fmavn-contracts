@@ -1,8 +1,8 @@
 # 0009. Features in and out of v1
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-05
-- **Tickets**: FMG-35
+- **Tickets**: FMG-35, FMG-41
 
 ## Context
 
@@ -13,7 +13,7 @@ The legacy system has features with very different usage (from the production ba
 | Accounts, phone OTP login | 22,195 accounts | In |
 | Service catalog, surcharges, add-ons | 30 services, 2,182 price items | In |
 | Booking lifecycle and dispatch | 6,751 bookings | In |
-| Cash and online payment (MoMo, VNPay) | 6,669 invoices | In |
+| Cash and online payment | 6,669 invoices | In (methods per ADR 0010) |
 | Partner wallet | 34,417 entries | In (see ADR 0008) |
 | Promotions and vouchers | 208 vouchers, 1,834 uses | In |
 | Booking chat | 4,719 messages | In |
@@ -37,8 +37,13 @@ The legacy system has features with very different usage (from the production ba
 
 ## Decision
 
-TBD by the product owner.
+We will ship the **core marketplace** (option 1):
+
+- **In v1**: accounts and phone OTP login; customer profile and addresses; partner onboarding, documents and approval; service catalog with surcharges and add-ons; booking lifecycle and dispatch; payments (ADR 0010); partner wallet (ADR 0008); vouchers; booking chat; push, SMS and email notifications with in-app inbox; admin back-office with exports.
+- **Out of v1**: news posts and banners (added only if marketing asks before launch), KPI bonus programmes, penalties, in-app voice calls (the apps open the phone dialer instead), materials and convenience stores, B2B partner companies.
 
 ## Consequences
 
-To be written when accepted. Features left out are not migrated; their legacy data stays in the backup.
+- The contract modules for v1 are: identity, customer, partner, catalog, booking, payment, wallet, promotion, messaging, notification, geo, admin.
+- Data for features left out stays in the legacy backup and is not migrated.
+- Each feature moved in later gets its own epic and, if it changes a cross-repository rule, an ADR.

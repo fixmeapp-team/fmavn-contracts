@@ -1,8 +1,8 @@
 # 0008. Partner wallet and platform fee model
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-05
-- **Tickets**: FMG-35
+- **Tickets**: FMG-35, FMG-41
 
 ## Context
 
@@ -20,8 +20,19 @@ The ledger is spread over `transaction_request`, `transaction_request_user` and 
 
 ## Decision
 
-TBD by the product owner and finance.
+We will keep the **prepaid partner wallet** (option 1), built on a **double-entry ledger**:
+
+- Every money movement is one journal entry with balanced debit and credit lines; entries are never updated or deleted, only reversed by a new entry.
+- Balances are derived from the ledger (cached for reads, never edited directly).
+- Partner accounts: **main** (top-ups, deductions, earnings from online payments) and **bonus** (promotional credit, not withdrawable).
+- On a completed cash job the platform fee, VAT and personal income tax are deducted from the partner's main account; on a completed online-paid job the partner's earning minus the same deductions is credited.
+- A partner may accept jobs only while the main balance covers the expected deductions for the job (minimum balance configurable).
+- Top-ups use the payment methods of ADR 0010 except cash; withdrawals are requested by the partner and approved by finance.
+- Rates (fee 20%, VAT 8%, PIT 2% today) are settings, recorded on each entry at the time it is made.
 
 ## Consequences
 
-To be written when accepted.
+- Finance gets an auditable history; a wrong entry is fixed by a reversing entry.
+- Moving to option 2 later only adds new entry types.
+- KPI bonuses (out of v1 per ADR 0009) can later credit the bonus account without model changes.
+- The legacy `online` wallet is merged into main during migration; opening balances are migrated as one entry per partner.

@@ -1,8 +1,8 @@
-# 0007. Currency: VND only, as integer đồng
+# 0007. Currency: VND as integer đồng, with an ISO 4217 code
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-05
-- **Tickets**: FMG-35
+- **Tickets**: FMG-35, FMG-41
 
 ## Context
 
@@ -18,8 +18,15 @@ All legacy amounts are integer Vietnamese đồng, but every booking row has `cu
 
 ## Decision
 
-TBD by the product owner.
+We will use option 2:
+
+- Every amount is an **integer number of đồng** (VND has no minor unit in practice).
+- Every resource that carries amounts has a **`currency`** field holding the **ISO 4217 three-letter code**, uppercase: `"VND"`. All amounts in one resource share that currency.
+- v1 accepts and returns only `VND`; any other value is rejected with `422 unsupported_currency`.
+- Percentage-based amounts (fees, taxes, percent discounts) are **rounded half up to the whole đồng**, per line, at the moment they are calculated, and the rounded value is stored.
 
 ## Consequences
 
-To be written when accepted. Rounding rules for percentage-based fees and taxes must be stated (round half up to whole đồng is the usual choice).
+- Response shapes are ready for another currency without a breaking change.
+- Clients format amounts from the code (`350.000 ₫`), not from a hard-coded symbol.
+- Data migration rewrites the legacy `USD` labels to `VND`; amounts do not change.

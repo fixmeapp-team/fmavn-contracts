@@ -27,10 +27,11 @@ API rules that every client follows day to day live in [`../conventions/`](../co
 | [0002](0002-hand-written-api-without-hasura.md) | Write the API by hand, without Hasura | Accepted |
 | [0003](0003-rest-with-openapi-and-realtime-channel.md) | REST with OpenAPI 3.1, plus a realtime channel described with AsyncAPI | Accepted |
 | [0004](0004-naming-rules-for-code-and-api.md) | Naming rules: code follows the naming skill, the wire follows the API convention | Accepted |
-| [0005](0005-supported-brands.md) | Supported brands (FixMe, Wow) | Proposed |
-| [0006](0006-province-and-ward-geography.md) | Geography: province and ward only, after the 2025 reform | Proposed |
-| [0007](0007-vnd-only-currency.md) | Currency: VND only, as integer đồng | Proposed |
-| [0008](0008-partner-wallet-model.md) | Partner wallet and platform fee model | Proposed |
-| [0009](0009-v1-scope.md) | Features in and out of v1 | Proposed |
-| [0010](0010-payment-methods.md) | Payment methods for v1 | Proposed |
+| [0005](0005-supported-brands.md) | One brand, FixMeApp, with the `fma` prefix | Accepted |
+| [0006](0006-province-and-ward-geography.md) | Geography: province and ward only, after the 2025 reform | Accepted |
+| [0007](0007-vnd-only-currency.md) | Currency: VND as integer đồng, with an ISO 4217 code | Accepted |
+| [0008](0008-partner-wallet-model.md) | Partner wallet and platform fee model | Accepted |
+| [0009](0009-v1-scope.md) | Features in and out of v1 | Accepted |
+| [0010](0010-payment-methods.md) | Payment methods for v1: cash, bank transfer, MoMo | Accepted |
 | [0011](0011-flutter-for-mobile-and-web-apps.md) | Flutter for the customer and partner apps on mobile and web | Accepted |
+| [0012](0012-multi-language-apps.md) | Multi-language customer and partner apps, starting with Vietnamese and English | Accepted |

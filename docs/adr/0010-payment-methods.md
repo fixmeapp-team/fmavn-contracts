@@ -1,8 +1,8 @@
-# 0010. Payment methods for v1
+# 0010. Payment methods for v1: cash, bank transfer, MoMo
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-05
-- **Tickets**: FMG-35
+- **Tickets**: FMG-35, FMG-41
 
 ## Context
 
@@ -18,8 +18,19 @@ Legacy invoices: cash 6,457, MoMo 182, VNPay 30. Online payments are mostly part
 
 ## Decision
 
-TBD by the product owner and finance.
+v1 supports three payment methods:
+
+| Method (`payment_method`) | Booking payment by customer | Partner wallet top-up |
+|---|---|---|
+| `cash` | Yes, paid to the partner on completion | No |
+| `bank_transfer` | Yes | Yes |
+| `momo` | Yes | Yes |
+
+- Bank transfer shows a VietQR code with the exact amount and a reference code (`FMA-` prefix, ADR 0005); how a transfer is confirmed (bank or aggregator webhook, or finance confirming by hand) is decided in the payment module design.
+- VNPay and other methods come later; the `payment_method` enum is open, so adding them is not a breaking change (see the enum rule in [`api-naming.md`](../conventions/api-naming.md)).
 
 ## Consequences
 
-To be written when accepted. Each gateway's callback becomes a public REST endpoint with signature verification and idempotent handling.
+- Two integrations to build and certify: MoMo, and the bank transfer confirmation channel.
+- Each provider callback becomes a public endpoint under `/v1/webhooks/<provider>`, with signature verification and idempotent handling.
+- Legacy VNPay records are migrated as historical payments only.
