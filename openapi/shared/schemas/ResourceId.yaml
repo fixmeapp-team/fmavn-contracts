@@ -1,0 +1,6 @@
+title: ResourceId
+description: Identifier of a resource. UUID version 7, so ids sort by creation time (`api-naming.md` section 3).
+type: string
+format: uuid
+examples:
+  - 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f

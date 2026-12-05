@@ -1,0 +1,11 @@
+description: Not allowed
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/forbidden
+      title: Not allowed
+      status: 403
+      code: forbidden
+      detail: Your account cannot perform this action

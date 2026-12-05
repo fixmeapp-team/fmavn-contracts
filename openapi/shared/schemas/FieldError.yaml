@@ -1,0 +1,28 @@
+title: FieldError
+description: One invalid field or parameter inside a problem response.
+type: object
+required:
+  - field
+  - code
+  - message
+properties:
+  field:
+    type: string
+    description: Request field or query parameter name; nested fields use dots (`address.ward_code`).
+    examples:
+      - scheduled_at
+  code:
+    type: string
+    pattern: '^[a-z][a-z0-9_]*$'
+    description: Stable machine-readable reason.
+    examples:
+      - too_early
+  message:
+    type: string
+    description: Reason in the request language, safe to show to users.
+    examples:
+      - Choose a time at least 2 hours from now
+examples:
+  - field: sort
+    code: not_sortable
+    message: Cannot sort by total

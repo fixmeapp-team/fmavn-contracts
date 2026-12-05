@@ -1,0 +1,33 @@
+get:
+  operationId: listLanguages
+  tags:
+    - system
+  summary: List supported languages
+  description: |
+    Languages the apps can be shown in and the API answers in (ADR 0012). Apps and the admin
+    use this list instead of hard-coding it. No authentication, so the language picker works
+    before sign-in.
+  security: []
+  responses:
+    '200':
+      description: The supported languages; one of them has `is_default` set.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/LanguageList.yaml
+          example:
+            items:
+              - code: vi
+                name: Tiếng Việt
+                english_name: Vietnamese
+                is_default: true
+              - code: en
+                name: English
+                english_name: English
+                is_default: false
+            next_cursor: null
+            has_more: false
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml
+    '500':
+      $ref: ../../shared/responses/InternalError.yaml

@@ -1,0 +1,61 @@
+title: ProblemDetails
+description: |
+  Error body for every 4xx and 5xx response (RFC 9457), sent as `application/problem+json`.
+  Clients branch on `code`; `title`, `detail` and `errors[].message` are in the request
+  language and safe to show to users. See `docs/conventions/api-naming.md` section 9.
+type: object
+required:
+  - type
+  - title
+  - status
+  - code
+properties:
+  type:
+    type: string
+    format: uri-reference
+    description: Identifies the problem type; relative to the API origin.
+    examples:
+      - /problems/validation_failed
+  title:
+    type: string
+    description: Short summary of the problem type, in the request language.
+    examples:
+      - Some fields are invalid
+  status:
+    type: integer
+    minimum: 400
+    maximum: 599
+    description: HTTP status code, repeated for convenience.
+    examples:
+      - 422
+  code:
+    type: string
+    pattern: '^[a-z][a-z0-9_]*$'
+    description: Stable machine-readable code that clients branch on.
+    examples:
+      - validation_failed
+  detail:
+    type: string
+    description: Explanation specific to this occurrence, in the request language.
+    examples:
+      - 2 fields are invalid
+  trace_id:
+    type: string
+    description: Server trace identifier; present on 5xx responses for support requests.
+    examples:
+      - 4bf92f3577b34da6a3ce929d0e0e4736
+  errors:
+    type: array
+    description: Field-level problems; present on 400 and 422 responses.
+    items:
+      $ref: FieldError.yaml
+examples:
+  - type: /problems/validation_failed
+    title: Some fields are invalid
+    status: 422
+    code: validation_failed
+    detail: 1 field is invalid
+    errors:
+      - field: scheduled_at
+        code: too_early
+        message: Choose a time at least 2 hours from now

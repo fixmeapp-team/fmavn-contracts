@@ -1,0 +1,9 @@
+title: MoneyAmount
+description: |
+  Amount of money as a whole number of the resource's `currency` units (đồng for VND),
+  with no decimals (ADR 0007, `api-naming.md` section 5). Negative only where a field says so
+  (for example a wallet debit).
+type: integer
+format: int64
+examples:
+  - 350000

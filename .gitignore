@@ -36,6 +36,8 @@ __pycache__/
 
 # Build output
 dist/
+# The bundled contract is committed so other repositories can fetch one file
+!/dist/
 build/
 out/
 target/

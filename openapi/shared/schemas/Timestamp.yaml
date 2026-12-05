@@ -1,0 +1,7 @@
+title: Timestamp
+description: Point in time, RFC 3339 in UTC with `Z` (`api-naming.md` section 4). Fields of this type end in `_at`.
+type: string
+format: date-time
+pattern: 'Z$'
+examples:
+  - '2026-12-05T08:30:00Z'

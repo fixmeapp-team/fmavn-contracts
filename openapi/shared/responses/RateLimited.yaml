@@ -1,0 +1,14 @@
+description: Too many requests
+headers:
+  Retry-After:
+    $ref: ../headers/RetryAfter.yaml
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/rate_limited
+      title: Too many requests
+      status: 429
+      code: rate_limited
+      detail: Try again in 60 seconds

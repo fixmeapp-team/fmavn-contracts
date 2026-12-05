@@ -1,0 +1,9 @@
+name: limit
+in: query
+description: Page size (`api-naming.md` section 8). Values outside 1–100 are rejected with `400 bad_request`.
+schema:
+  type: integer
+  minimum: 1
+  maximum: 100
+  default: 20
+example: 20

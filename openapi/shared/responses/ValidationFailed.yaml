@@ -1,0 +1,15 @@
+description: Some fields are invalid
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/validation_failed
+      title: Some fields are invalid
+      status: 422
+      code: validation_failed
+      detail: 1 field is invalid
+      errors:
+        - field: scheduled_at
+          code: too_early
+          message: Choose a time at least 2 hours from now

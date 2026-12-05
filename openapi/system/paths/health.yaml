@@ -1,0 +1,20 @@
+get:
+  operationId: getHealthStatus
+  tags:
+    - system
+  summary: Check the API is running
+  description: Liveness check for load balancers and monitoring. No authentication. Does not check databases.
+  security: []
+  responses:
+    '200':
+      description: The API process is running.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/HealthStatus.yaml
+          example:
+            status: ok
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml
+    '503':
+      $ref: ../../shared/responses/ServiceUnavailable.yaml

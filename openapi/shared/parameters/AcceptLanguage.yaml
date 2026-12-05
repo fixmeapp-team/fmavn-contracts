@@ -1,0 +1,7 @@
+name: Accept-Language
+in: header
+description: Language for server-made text (errors, notifications). Falls back to `vi` when unsupported (ADR 0012).
+schema:
+  type: string
+  default: vi
+example: en

@@ -1,0 +1,7 @@
+name: include
+in: query
+description: Comma-separated related resources to embed; each endpoint lists the allowed values. Unknown values are `400 bad_request`.
+schema:
+  type: string
+  pattern: '^[a-z][a-z0-9_]*(,[a-z][a-z0-9_]*)*$'
+example: partner,service

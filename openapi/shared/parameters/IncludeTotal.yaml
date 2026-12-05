@@ -1,0 +1,7 @@
+name: include_total
+in: query
+description: Return `total_count` in the list page. Only on endpoints that offer it (admin tables).
+schema:
+  type: boolean
+  default: false
+example: true
