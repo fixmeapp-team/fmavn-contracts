@@ -1,0 +1,10 @@
+name: Idempotency-Key
+in: header
+description: |
+  Client-generated key for writes that move money or create bookings (`api-naming.md`
+  section 10). Repeating a request with the same key returns the first result.
+schema:
+  type: string
+  minLength: 8
+  maxLength: 128
+example: 3f1c9a52-6b7e-4f0e-9d0a-2c7b8e1f4a60

@@ -1,0 +1,5 @@
+description: Seconds to wait before retrying.
+schema:
+  type: integer
+  minimum: 1
+example: 60

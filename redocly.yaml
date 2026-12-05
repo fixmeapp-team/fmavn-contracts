@@ -1,0 +1,21 @@
+# Redocly CLI configuration: https://redocly.com/docs/cli/configuration
+apis:
+  main:
+    root: openapi/openapi.yaml
+extends:
+  - recommended-strict
+rules:
+  # No public licence for this API.
+  info-license: off
+  info-license-url: off
+  # Examples must match their schemas (FMG-47 A4).
+  no-invalid-media-type-examples:
+    severity: error
+    allowAdditionalProperties: false
+  no-invalid-schema-examples:
+    severity: error
+    allowAdditionalProperties: false
+  # Every 4xx must use RFC 9457 problem details.
+  operation-4xx-problem-details-rfc7807: error
+  # Shared components are declared for later modules before any path uses them.
+  no-unused-components: off

@@ -1,0 +1,6 @@
+name: cursor
+in: query
+description: Opaque cursor from the previous page's `next_cursor`. Reusing it with a different `sort` or filters, or an expired or tampered cursor, is `400 invalid_cursor`.
+schema:
+  type: string
+example: eyJpZCI6IjAxOTM4YjZlIn0

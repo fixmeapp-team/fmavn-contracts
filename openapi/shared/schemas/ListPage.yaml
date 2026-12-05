@@ -1,0 +1,30 @@
+title: ListPage
+description: |
+  Paging fields of every list response (`api-naming.md` section 8). A list response is
+  `allOf` this schema plus an `items` array of the listed resource.
+type: object
+required:
+  - next_cursor
+  - has_more
+properties:
+  next_cursor:
+    type:
+      - string
+      - 'null'
+    description: Opaque cursor for the next page; `null` on the last page. Tied to the same `sort` and filters.
+    examples:
+      - eyJpZCI6IjAxOTM4YjZlIn0
+  has_more:
+    type: boolean
+    description: Whether another page exists.
+    examples:
+      - true
+  total_count:
+    type: integer
+    minimum: 0
+    description: Total number of matching items; only present when the request sets `include_total=true` on endpoints that offer it.
+    examples:
+      - 128
+examples:
+  - next_cursor: eyJpZCI6IjAxOTM4YjZlIn0
+    has_more: true

@@ -1,0 +1,15 @@
+description: Invalid request
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/bad_request
+      title: Invalid request
+      status: 400
+      code: bad_request
+      detail: The sort parameter contains a field that cannot be sorted
+      errors:
+        - field: sort
+          code: not_sortable
+          message: Cannot sort by total

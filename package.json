@@ -1,0 +1,15 @@
+{
+  "name": "fmavn-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FixMeApp API contract: OpenAPI and AsyncAPI specs, conventions and ADRs",
+  "scripts": {
+    "lint": "redocly lint main",
+    "bundle": "redocly bundle main --output dist/openapi.yaml",
+    "preview": "redocly preview-docs main",
+    "check": "npm run bundle && npm run lint && redocly lint dist/openapi.yaml && python3 -I scripts/check_openapi_rules.py dist/openapi.yaml"
+  },
+  "devDependencies": {
+    "@redocly/cli": "1.34.5"
+  }
+}

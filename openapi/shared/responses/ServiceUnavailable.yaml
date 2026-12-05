@@ -1,0 +1,11 @@
+description: Service unavailable
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/service_unavailable
+      title: Service unavailable
+      status: 503
+      code: service_unavailable
+      detail: The service is starting or under maintenance

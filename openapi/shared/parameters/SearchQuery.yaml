@@ -1,0 +1,8 @@
+name: q
+in: query
+description: Free-text search, where the endpoint supports it.
+schema:
+  type: string
+  minLength: 1
+  maxLength: 200
+example: nguyen

@@ -1,0 +1,10 @@
+name: sort
+in: query
+description: |
+  Comma-separated field names; `-` for descending. Default `-created_at` unless the endpoint
+  says otherwise; `id` is always added as the last key. Fields the endpoint does not list
+  as sortable are rejected with `400 bad_request`.
+schema:
+  type: string
+  pattern: '^-?[a-z][a-z0-9_]*(,-?[a-z][a-z0-9_]*)*$'
+example: -created_at

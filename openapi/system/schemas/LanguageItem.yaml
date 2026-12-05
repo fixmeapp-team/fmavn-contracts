@@ -1,0 +1,31 @@
+title: LanguageItem
+description: A language the apps and the API support (ADR 0012).
+type: object
+required:
+  - code
+  - name
+  - english_name
+  - is_default
+properties:
+  code:
+    $ref: ../../shared/schemas/LanguageCode.yaml
+  name:
+    type: string
+    description: Name of the language in that language, for the language picker.
+    examples:
+      - Tiếng Việt
+  english_name:
+    type: string
+    description: Name of the language in English.
+    examples:
+      - Vietnamese
+  is_default:
+    type: boolean
+    description: Whether this is the fallback language. Exactly one item is the default.
+    examples:
+      - true
+examples:
+  - code: vi
+    name: Tiếng Việt
+    english_name: Vietnamese
+    is_default: true

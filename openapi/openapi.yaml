@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: FixMeApp API
+  version: 0.1.0
+  summary: Contract for the FixMeApp REST API (v1).
+  description: |
+    The REST API used by the FixMeApp customer and partner apps (mobile and web) and the
+    back-office admin. This document is the source of truth: `fmavn-api` implements it and
+    every client is generated from it.
+
+    - Naming and formats: `docs/conventions/api-naming.md`
+    - Decisions behind them: `docs/adr/`
+    - Errors are `application/problem+json` (RFC 9457) with a stable `code`.
+    - All endpoints require a bearer access token unless they say `security: []`.
+  contact:
+    name: FixMeApp engineering
+servers:
+  - url: '{api_origin}'
+    description: Any environment. Deployed origins are listed here once fmavn-infra creates them.
+    variables:
+      api_origin:
+        default: http://localhost:8080
+        description: Scheme, host and port of the API; the default is local development (fmavn-api).
+security:
+  - bearer_auth: []
+tags:
+  - name: system
+    description: Health and service information.
+paths:
+  /v1/health:
+    $ref: system/paths/health.yaml
+  /v1/languages:
+    $ref: system/paths/languages.yaml
+components:
+  securitySchemes:
+    bearer_auth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Access token from the identity module. Send as `Authorization: Bearer <token>`.'
+  schemas:
+    ProblemDetails:
+      $ref: shared/schemas/ProblemDetails.yaml
+    FieldError:
+      $ref: shared/schemas/FieldError.yaml
+    ResourceId:
+      $ref: shared/schemas/ResourceId.yaml
+    Timestamp:
+      $ref: shared/schemas/Timestamp.yaml
+    MoneyAmount:
+      $ref: shared/schemas/MoneyAmount.yaml
+    CurrencyCode:
+      $ref: shared/schemas/CurrencyCode.yaml
+    LanguageCode:
+      $ref: shared/schemas/LanguageCode.yaml
+    LocalizedText:
+      $ref: shared/schemas/LocalizedText.yaml
+    ListPage:
+      $ref: shared/schemas/ListPage.yaml
+  parameters:
+    Limit:
+      $ref: shared/parameters/Limit.yaml
+    Cursor:
+      $ref: shared/parameters/Cursor.yaml
+    Sort:
+      $ref: shared/parameters/Sort.yaml
+    SearchQuery:
+      $ref: shared/parameters/SearchQuery.yaml
+    Include:
+      $ref: shared/parameters/Include.yaml
+    IncludeTotal:
+      $ref: shared/parameters/IncludeTotal.yaml
+    AcceptLanguage:
+      $ref: shared/parameters/AcceptLanguage.yaml
+    IdempotencyKey:
+      $ref: shared/parameters/IdempotencyKey.yaml
+  headers:
+    RetryAfter:
+      $ref: shared/headers/RetryAfter.yaml
+  responses:
+    BadRequest:
+      $ref: shared/responses/BadRequest.yaml
+    Unauthenticated:
+      $ref: shared/responses/Unauthenticated.yaml
+    Forbidden:
+      $ref: shared/responses/Forbidden.yaml
+    NotFound:
+      $ref: shared/responses/NotFound.yaml
+    Conflict:
+      $ref: shared/responses/Conflict.yaml
+    ValidationFailed:
+      $ref: shared/responses/ValidationFailed.yaml
+    RateLimited:
+      $ref: shared/responses/RateLimited.yaml
+    InternalError:
+      $ref: shared/responses/InternalError.yaml
+    ServiceUnavailable:
+      $ref: shared/responses/ServiceUnavailable.yaml

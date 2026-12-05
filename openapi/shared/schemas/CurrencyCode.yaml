@@ -1,0 +1,10 @@
+title: CurrencyCode
+description: |
+  ISO 4217 three-letter currency code, uppercase (ADR 0007). Every resource that carries
+  `MoneyAmount` fields has one `currency` field of this type. v1 accepts only `VND`; other
+  values are rejected with `422 unsupported_currency`.
+type: string
+enum:
+  - VND
+examples:
+  - VND

@@ -1,0 +1,6 @@
+title: LanguageCode
+description: BCP 47 language tag (ADR 0012). v1 supports `vi` (default) and `en`; `GET /v1/languages` returns the current list.
+type: string
+pattern: '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'
+examples:
+  - vi

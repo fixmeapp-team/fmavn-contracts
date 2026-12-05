@@ -1,0 +1,11 @@
+description: Action not allowed now
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/invalid_state
+      title: Action not allowed now
+      status: 409
+      code: invalid_state
+      detail: The booking can no longer be canceled

@@ -1,0 +1,13 @@
+title: HealthStatus
+description: Liveness of the API process. Says nothing about databases or other dependencies.
+type: object
+required:
+  - status
+properties:
+  status:
+    type: string
+    enum:
+      - ok
+    description: Always `ok` when the process answers.
+examples:
+  - status: ok

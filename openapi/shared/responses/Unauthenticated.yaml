@@ -1,0 +1,11 @@
+description: Sign-in required
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/unauthenticated
+      title: Sign-in required
+      status: 401
+      code: unauthenticated
+      detail: The access token is missing or invalid

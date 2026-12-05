@@ -1,0 +1,12 @@
+description: Something went wrong
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/internal_error
+      title: Something went wrong
+      status: 500
+      code: internal_error
+      detail: Please try again later
+      trace_id: 4bf92f3577b34da6a3ce929d0e0e4736

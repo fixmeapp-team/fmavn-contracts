@@ -1,0 +1,11 @@
+description: Not found
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/ProblemDetails.yaml
+    example:
+      type: /problems/not_found
+      title: Not found
+      status: 404
+      code: not_found
+      detail: The requested resource does not exist or is not visible to you
