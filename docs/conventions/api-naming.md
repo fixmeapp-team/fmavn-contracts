@@ -136,6 +136,26 @@ Every list endpoint uses the same query parameters and response shape.
 
 No total count by default; endpoints that need one (admin tables) offer `include_total=true` and return `"total_count"`.
 
+Rules every list endpoint follows:
+
+- **Default sort**: `-created_at` (newest first), unless the endpoint's OpenAPI description states another default. `id` is always added as the last sort key, so pages are stable.
+- **Allowed fields**: each endpoint lists in OpenAPI which fields can be used in `sort`, `filter[...]` and `include`. Anything else is rejected, never ignored: `400 bad_request` with the parameter named in `errors[].field`.
+- **Invalid values**: a filter value of the wrong type or an unknown enum value is `400 bad_request`; a `limit` above 100 or below 1 is `400 bad_request`.
+- **Cursors**: opaque and tied to the same `sort` and filters; reusing a cursor with different ones, or an expired or tampered cursor, is `400 invalid_cursor`.
+- **Visibility**: lists only return what the caller may see; filters narrow that set and never widen it (a customer listing bookings sees only their own).
+
+```json
+{
+  "type": "/problems/bad_request",
+  "title": "Invalid query parameter",
+  "status": 400,
+  "code": "bad_request",
+  "errors": [
+    { "field": "sort", "code": "not_sortable", "message": "Cannot sort by total" }
+  ]
+}
+```
+
 ## 9. Errors
 
 Errors use RFC 9457 problem details, `Content-Type: application/problem+json`, with a stable machine-readable `code`.
@@ -155,7 +175,7 @@ Errors use RFC 9457 problem details, `Content-Type: application/problem+json`, w
 
 | HTTP | `code` examples | When |
 |---|---|---|
-| 400 | `bad_request` | malformed JSON or parameter |
+| 400 | `bad_request`, `invalid_cursor` | malformed JSON or parameter; unknown sort, filter or include field; bad list cursor |
 | 401 | `unauthenticated`, `token_expired` | no or invalid token |
 | 403 | `forbidden` | signed in but not allowed |
 | 404 | `not_found` | resource missing or not visible to the caller |
