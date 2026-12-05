@@ -33,3 +33,4 @@ API rules that every client follows day to day live in [`../conventions/`](../co
 | [0008](0008-partner-wallet-model.md) | Partner wallet and platform fee model | Proposed |
 | [0009](0009-v1-scope.md) | Features in and out of v1 | Proposed |
 | [0010](0010-payment-methods.md) | Payment methods for v1 | Proposed |
+| [0011](0011-flutter-for-mobile-and-web-apps.md) | Flutter for the customer and partner apps on mobile and web | Accepted |

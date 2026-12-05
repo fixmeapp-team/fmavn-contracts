@@ -22,7 +22,7 @@ We will build a new system in the `fmavn-*` repositories instead of refactoring 
 |---|---|
 | `fmavn-contracts` | API contract (OpenAPI, AsyncAPI), shared conventions, cross-repository ADRs |
 | `fmavn-api` | Backend API and background jobs |
-| `fmavn-app-customer`, `fmavn-app-partner` | Mobile apps |
+| `fmavn-app-customer`, `fmavn-app-partner` | Customer and partner apps, mobile and web ([ADR 0011](0011-flutter-for-mobile-and-web-apps.md)) |
 | `fmavn-web-admin` | Back-office web app |
 | `fmavn-infra` | Infrastructure as code and deployment |
 | `fmavn-test-api`, `fmavn-test-mobile-customer`, `fmavn-test-mobile-partner`, `fmavn-test-web-customer`, `fmavn-test-web-partner` | End-to-end and contract test suites |
