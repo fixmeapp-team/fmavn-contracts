@@ -180,10 +180,12 @@ Placeholder views returning zeros (`booking_stats`, `promotion_stats`, `partner_
 
 ## 6. Decisions needed before writing the contract
 
-1. **Brands**: serve only FixME, or FixME and Wow from one API (tenant or brand field)?
-2. **Geography**: drop districts and model addresses as province + ward only (post-2025)? Old addresses would need re-mapping during data migration.
-3. **Currency**: VND only, stored as integer đồng? (Legacy marks everything `USD` by mistake.)
-4. **Partner wallet model**: keep "partner prepays fee and tax from wallet" or switch to "platform deducts from online payments and invoices cash jobs"?
-5. **Out of scope for v1?** KPI and penalties, materials and convenience stores, B2B companies, voice calls (Stringee), CMS posts.
-6. **Payments**: keep MoMo and VNPay; add bank transfer (VietQR)?
-7. **Naming in the API**: apply the repo naming rules (two-word names, no irregular plurals) to JSON fields too, e.g. `booking_status` rather than `status`?
+Each open question is now an ADR in [`adr/`](adr/README.md):
+
+1. **Brands**: [ADR 0005](adr/0005-supported-brands.md) (proposed).
+2. **Geography**: [ADR 0006](adr/0006-province-and-ward-geography.md) (proposed).
+3. **Currency**: [ADR 0007](adr/0007-vnd-only-currency.md) (proposed).
+4. **Partner wallet model**: [ADR 0008](adr/0008-partner-wallet-model.md) (proposed).
+5. **v1 scope**: [ADR 0009](adr/0009-v1-scope.md) (proposed).
+6. **Payments**: [ADR 0010](adr/0010-payment-methods.md) (proposed).
+7. **Naming in the API**: decided in [ADR 0004](adr/0004-naming-rules-for-code-and-api.md): short, descriptive wire names (`status`, not `booking_status`); the code naming skill does not apply to the wire.
