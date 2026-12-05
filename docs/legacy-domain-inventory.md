@@ -180,12 +180,12 @@ Placeholder views returning zeros (`booking_stats`, `promotion_stats`, `partner_
 
 ## 6. Decisions needed before writing the contract
 
-Each open question is now an ADR in [`adr/`](adr/README.md):
+All open questions are now decided in [`adr/`](adr/README.md):
 
-1. **Brands**: [ADR 0005](adr/0005-supported-brands.md) (proposed).
-2. **Geography**: [ADR 0006](adr/0006-province-and-ward-geography.md) (proposed).
-3. **Currency**: [ADR 0007](adr/0007-vnd-only-currency.md) (proposed).
-4. **Partner wallet model**: [ADR 0008](adr/0008-partner-wallet-model.md) (proposed).
-5. **v1 scope**: [ADR 0009](adr/0009-v1-scope.md) (proposed).
-6. **Payments**: [ADR 0010](adr/0010-payment-methods.md) (proposed).
+1. **Brands**: one brand, FixMeApp, prefix `fma` ([ADR 0005](adr/0005-supported-brands.md)).
+2. **Geography**: province and ward only ([ADR 0006](adr/0006-province-and-ward-geography.md)).
+3. **Currency**: VND as integer đồng, ISO 4217 code in the API ([ADR 0007](adr/0007-vnd-only-currency.md)).
+4. **Partner wallet model**: prepaid wallet on a double-entry ledger ([ADR 0008](adr/0008-partner-wallet-model.md)).
+5. **v1 scope**: core marketplace ([ADR 0009](adr/0009-v1-scope.md)).
+6. **Payments**: cash, bank transfer, MoMo ([ADR 0010](adr/0010-payment-methods.md)).
 7. **Naming in the API**: decided in [ADR 0004](adr/0004-naming-rules-for-code-and-api.md): short, descriptive wire names (`status`, not `booking_status`); the code naming skill does not apply to the wire.

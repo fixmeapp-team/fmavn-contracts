@@ -1,8 +1,8 @@
 # 0006. Geography: province and ward only, after the 2025 reform
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-05
-- **Tickets**: FMG-35
+- **Tickets**: FMG-35, FMG-41
 
 ## Context
 
@@ -21,8 +21,16 @@ Vietnam's administrative reform of July 2025 removed districts: there are now 34
 
 ## Decision
 
-TBD by the product owner.
+We will use **only the post-2025 administrative units**: province and ward, identified by the official codes.
+
+- An address is: street (free text), `ward_code`, `province_code`, optional note, and a map position.
+- Partner working areas are lists of wards.
+- Service availability is a list of provinces.
+- There is no district anywhere in the contract.
 
 ## Consequences
 
-To be written when accepted. If option 1: a mapping table from old ward and district codes to new wards is needed for the data migration.
+- One code set for every client; simpler address forms (two pickers instead of three).
+- Data migration needs a mapping table from old ward and district codes to new wards; addresses that cannot be mapped automatically are flagged for the user to re-confirm.
+- Geocoding results must be mapped to new codes.
+- Old units are not exposed by the API.

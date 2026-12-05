@@ -54,7 +54,7 @@ Callbacks from payment gateways live under `/v1/webhooks/<provider>`.
 ## 3. IDs
 
 - Every resource has an `id`: a UUID (version 7, so ids sort by creation time) as a string.
-- Human-facing codes are separate fields: `code` on a booking (`"FM-2412-0042"`), never used as a key.
+- Human-facing codes are separate fields with the `FMA-` prefix ([ADR 0005](../adr/0005-supported-brands.md)): `code` on a booking (`"FMA-2612-0042"`), never used as a key.
 - Catalog items that admins name may use readable slugs as `id` only if they never change (`"cleaning"`); otherwise UUIDs.
 
 ## 4. Time
@@ -65,13 +65,31 @@ Callbacks from payment gateways live under `/v1/webhooks/<provider>`.
 
 ## 5. Money
 
-- Integer amounts in Vietnamese đồng, no decimals: `"total": 350000`.
+Per [ADR 0007](../adr/0007-vnd-only-currency.md):
+
+- Amounts are integers in đồng, no decimals.
+- Every resource that carries amounts has one `currency` field with the ISO 4217 three-letter code, uppercase. All amounts in that resource share it. v1 only accepts `"VND"`.
 - Percentages: number with up to two decimals, named `<thing>_rate`: `"vat_rate": 8`.
-- Whether each amount also carries `"currency": "VND"` depends on [ADR 0007](../adr/0007-vnd-only-currency.md) (proposed).
+- Percentage-based amounts are rounded half up to the whole đồng when calculated.
 
-## 6. Text in two languages
+```json
+{
+  "id": "01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f",
+  "code": "FMA-2612-0042",
+  "currency": "VND",
+  "subtotal": 350000,
+  "discount": 50000,
+  "vat_rate": 8,
+  "vat": 24000,
+  "total": 324000
+}
+```
 
-Text that admins write in both languages is an object keyed by language code. Clients choose the language; missing languages are omitted, not empty.
+## 6. Text in several languages
+
+Per [ADR 0012](../adr/0012-multi-language-apps.md): v1 supports Vietnamese (`vi`, default) and English (`en`); more languages can be added without changing the contract.
+
+- Text that admins write is an object keyed by BCP 47 language code. Missing languages are omitted, not empty. Clients pick the user's language, then fall back to `vi`.
 
 ```json
 {
@@ -79,7 +97,8 @@ Text that admins write in both languages is an object keyed by language code. Cl
 }
 ```
 
-The client sends `Accept-Language: vi` or `en`; server-generated messages (errors, notifications) come back in that language.
+- The client sends `Accept-Language` on every request; server-made text (errors, notifications, emails, SMS) comes back in that language, or `vi` if it is not supported.
+- `GET /v1/languages` returns the supported languages, so apps and admin never hard-code the list.
 
 ## 7. Enum values
 
@@ -108,7 +127,7 @@ Every list endpoint uses the same query parameters and response shape.
 ```json
 {
   "items": [
-    { "id": "01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f", "code": "FM-2412-0042", "status": "assigned" }
+    { "id": "01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f", "code": "FMA-2612-0042", "status": "assigned" }
   ],
   "next_cursor": "eyJpZCI6IjAxOTM4YjZlIn0",
   "has_more": true
