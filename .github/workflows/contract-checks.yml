@@ -42,13 +42,17 @@ jobs:
           npm ci
           pip install --requirement scripts/requirements.txt
 
-      - name: Check that the bundle is current
+      - name: Check that the bundles are current
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check:bundle
 
-      - name: Lint the contract
+      - name: Lint the REST contract
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint:openapi
+
+      - name: Lint the realtime contract
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint:asyncapi
 
       - name: Check names and formats
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

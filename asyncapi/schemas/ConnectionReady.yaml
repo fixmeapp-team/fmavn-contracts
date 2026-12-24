@@ -1,0 +1,22 @@
+title: ConnectionReady
+description: Payload of `connection.ready`.
+allOf:
+  - $ref: EventEnvelope.yaml
+  - type: object
+    properties:
+      event:
+        type: string
+        const: connection.ready
+      data:
+        type: object
+        required:
+          - account_id
+          - access_token_expires_at
+        properties:
+          account_id:
+            $ref: ../../openapi/shared/schemas/ResourceId.yaml
+          access_token_expires_at:
+            allOf:
+              - $ref: ../../openapi/shared/schemas/Timestamp.yaml
+            description: Events stop at this time unless the client sends a new token first.
+            format: date-time

@@ -1,0 +1,18 @@
+title: ConnectionAuthenticate
+description: Payload of `connection.authenticate`.
+allOf:
+  - $ref: EventEnvelope.yaml
+  - type: object
+    properties:
+      event:
+        type: string
+        const: connection.authenticate
+      data:
+        type: object
+        required:
+          - access_token
+        properties:
+          access_token:
+            type: string
+            minLength: 1
+            description: The same access token as in REST requests, without `Bearer`.

@@ -5,7 +5,8 @@ The API contract for FixMeApp: what the API accepts and returns, written before 
 | Path | What it holds |
 |---|---|
 | `openapi/` | OpenAPI 3.1 source, split into files (edit these) |
-| `dist/openapi.yaml` | The same contract bundled into one file (generated, committed; other repositories fetch this) |
+| `asyncapi/` | AsyncAPI 3.0 source of the realtime channel: connecting, authentication, events |
+| `dist/` | `openapi.yaml` and `asyncapi.yaml`, each bundled into one file (generated, committed; other repositories fetch these) |
 | `docs/conventions/` | Naming and format rules every endpoint follows ([api-naming.md](docs/conventions/api-naming.md)) |
 | `docs/adr/` | Architecture decisions that span repositories ([index](docs/adr/README.md)) |
 | `docs/legacy-domain-inventory.md` | What the legacy system stores and does, as input for the contract |
@@ -14,16 +15,16 @@ The API contract for FixMeApp: what the API accepts and returns, written before 
 
 ## Commands
 
-Needs Node.js 22 or later, Python 3 with PyYAML (`pip install -r scripts/requirements.txt`), and Docker for `check:clients`.
+Needs Node.js 24.11 or later, Python 3 with the packages in `scripts/requirements.txt` (`pip install -r scripts/requirements.txt`), and Docker for `check:clients`.
 
 ```sh
 npm ci              # install the pinned tools
-npm run bundle      # write dist/openapi.yaml; commit the result
+npm run bundle      # write dist/; commit the result
 npm run preview     # browse the docs at http://localhost:8080
 npm run check       # every check below; run before every pull request
 ```
 
-A pull request that changes `openapi/` must also commit the regenerated `dist/openapi.yaml`.
+A pull request that changes `openapi/` or `asyncapi/` must also commit the regenerated files in `dist/`.
 
 ## Checks on every pull request
 
@@ -31,10 +32,11 @@ The GitHub Actions workflow [`contract-checks`](.github/workflows/contract-check
 
 | Command | Fails when |
 |---|---|
-| `npm run check:bundle` | `dist/openapi.yaml` is not what `npm run bundle` writes |
+| `npm run check:bundle` | a file in `dist/` is not what `npm run bundle` writes |
 | `npm run lint:openapi` | the contract is not valid OpenAPI, or an example does not match its schema (Redocly) |
+| `npm run lint:asyncapi` | the realtime contract is not valid AsyncAPI (AsyncAPI CLI) |
 | `npm run lint:names` | a name or shape breaks [api-naming.md](docs/conventions/api-naming.md) (Spectral) |
-| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component or a sign-in rule changed its meaning, or an endpoint is public without being on the list |
+| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component or a sign-in rule changed its meaning, an endpoint is public without being on the list, or a realtime message lacks the envelope, a correct name or a valid example |
 | `npm run check:docs` | an ADR lacks a section or its row in the index, a relative link is dead, or a JSON example is not valid JSON |
 | `npm run check:clients` | the Dart (`dart-dio`) or TypeScript (`typescript-fetch`) client cannot be generated or does not compile |
 
@@ -68,6 +70,12 @@ File names of schemas, parameters, responses and headers must equal their compon
 3. Write each path in `paths/`; reuse shared parameters and error responses instead of redefining them.
 4. Add the paths under `paths:` and a tag under `tags:` in `openapi/openapi.yaml`.
 5. Run `npm run bundle`, then `npm run check`, and commit the regenerated `dist/openapi.yaml`.
+
+## Adding a realtime event
+
+1. Write its payload in `asyncapi/schemas/<EventName>.yaml`, joined with `EventEnvelope.yaml`. `AccountUpdated.yaml` shows how to reuse fields from `openapi/`.
+2. Add the message with an example under `components.messages` in `asyncapi/asyncapi.yaml`, and list it in the channel and in an operation.
+3. Run `npm run bundle`, then `npm run check`.
 
 ## Rules in short
 

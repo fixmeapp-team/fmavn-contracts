@@ -1,0 +1,450 @@
+info:
+  title: FixMeApp realtime channel
+  version: 0.1.0
+  description: |
+    One WebSocket connection per signed-in app, on which the server tells the app what changed.
+    Writes and reads stay on the REST API (`openapi/`).
+
+    **Delivery is best effort.** Events can be lost, repeated or arrive out of order. An event is
+    a hint to update the screen, never the source of truth: after every (re)connect, the app
+    reads what it shows again over REST. It drops an event whose `id` it has already handled.
+
+    ## Connect
+
+    1. Open `/v1/realtime`. Never put the access token in the URL, where it would end up in logs.
+    2. Send `connection.authenticate` with the access token as the first message, within 10 seconds.
+    3. Wait for `connection.ready`, then read the current state over REST. Events follow.
+
+    There is nothing to subscribe to: the server sends every event the account may see.
+
+    ## Keep the connection
+
+    - The server sends `connection.ping` every 30 seconds. The client does not answer. After 75 seconds without any message, the client treats the connection as lost and reconnects.
+    - An access token lasts 15 minutes, a connection can last longer. Shortly before `access_token_expires_at`, or on `token.expired`, the client gets new tokens with `POST /v1/auth/token/refresh` and sends `connection.authenticate` again **on the same connection**. The server answers `connection.ready`.
+    - Between `token.expired` and the new token no events are sent, so the client reads again over REST when it gets `connection.ready`.
+
+    ## When the connection closes
+
+    The server sends `connection.error` first when it can, then closes with one of these codes.
+
+    | Close code | `code` | What the client does |
+    |---|---|---|
+    | 4400 | `bad_request` | Do not reconnect; the client sent something wrong |
+    | 4401 | `unauthenticated` | Refresh the token, then reconnect; if the refresh fails, sign in again |
+    | 4403 | `account_disabled` | Do not reconnect; show the message |
+    | 4429 | `rate_limited` | Reconnect with backoff |
+    | 1011 | `internal_error` | Reconnect with backoff |
+    | any other, or none | | Reconnect with backoff |
+
+    Signing out closes the session's connection with 4401. Deleting the account closes all of its connections.
+
+    **Backoff**: wait a random time between 0 and 1 second, then up to 2, 4, 8, 16 and at most 30
+    seconds. Start again from 1 second after `connection.ready`. The random part keeps all apps
+    from reconnecting at the same moment after a restart. Reconnect at once when the network
+    comes back or the app returns to the foreground.
+  contact:
+    name: FixMeApp engineering
+servers:
+  api:
+    host: '{api_host}'
+    protocol: wss
+    description: Any environment, on the same host as the REST API. Local development uses `ws` on `localhost:8080`.
+    variables:
+      api_host:
+        description: Host and port of the API.
+        default: localhost:8080
+components:
+  messages:
+    connection_authenticate:
+      name: connection.authenticate
+      title: Authenticate the connection
+      summary: Client to server. The first message, and again with every new access token.
+      payload:
+        $ref: '#/components/schemas/ConnectionAuthenticate'
+      examples:
+        - name: first_message
+          payload:
+            event: connection.authenticate
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e01
+            occurred_at: '2026-12-24T08:30:00Z'
+            data:
+              access_token: eyJhbGciOiJFUzI1NiJ9.example.signature
+    connection_ready:
+      name: connection.ready
+      title: The connection is ready
+      summary: The token was accepted and events follow. Read the current state over REST now.
+      payload:
+        $ref: '#/components/schemas/ConnectionReady'
+      examples:
+        - name: accepted
+          payload:
+            event: connection.ready
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e02
+            occurred_at: '2026-12-24T08:30:00Z'
+            data:
+              account_id: 01938b6e-7c1a-7d2e-9f00-000000000001
+              access_token_expires_at: '2026-12-24T08:45:00Z'
+    connection_ping:
+      name: connection.ping
+      title: The connection is alive
+      summary: Sent every 30 seconds. No answer needed.
+      payload:
+        $ref: '#/components/schemas/ConnectionPing'
+      examples:
+        - name: heartbeat
+          payload:
+            event: connection.ping
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e03
+            occurred_at: '2026-12-24T08:30:30Z'
+            data: {}
+    connection_error:
+      name: connection.error
+      title: The connection is about to close
+      summary: Says why, just before the server closes the connection.
+      payload:
+        $ref: '#/components/schemas/ConnectionError'
+      examples:
+        - name: invalid_token
+          payload:
+            event: connection.error
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e04
+            occurred_at: '2026-12-24T08:30:00Z'
+            data:
+              code: unauthenticated
+              title: Sign-in required
+              detail: The access token is missing or invalid
+    token_expired:
+      name: token.expired
+      title: The access token has expired
+      summary: Events are paused. Send a new token on the same connection before `closes_at`.
+      payload:
+        $ref: '#/components/schemas/TokenExpired'
+      examples:
+        - name: expired
+          payload:
+            event: token.expired
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e05
+            occurred_at: '2026-12-24T08:45:00Z'
+            data:
+              closes_at: '2026-12-24T08:45:30Z'
+    account_updated:
+      name: account.updated
+      title: The account changed
+      summary: Sent to every connected device of the account, also to the one that made the change.
+      payload:
+        $ref: '#/components/schemas/AccountUpdated'
+      examples:
+        - name: new_language
+          payload:
+            event: account.updated
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e06
+            occurred_at: '2026-12-24T08:31:12Z'
+            data:
+              id: 01938b6e-7c1a-7d2e-9f00-000000000001
+              display_name: Nguyễn Văn An
+              language: en
+  schemas:
+    ResourceId:
+      title: ResourceId
+      description: Identifier of a resource. UUID version 7, so ids sort by creation time (`api-naming.md` section 3).
+      type: string
+      format: uuid
+      examples:
+        - 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+    Timestamp:
+      title: Timestamp
+      description: Point in time, RFC 3339 in UTC with `Z` (`api-naming.md` section 4). Fields of this type end in `_at`.
+      type: string
+      format: date-time
+      pattern: Z$
+      examples:
+        - '2026-12-05T08:30:00Z'
+    EventEnvelope:
+      title: EventEnvelope
+      description: Every message in both directions has these four fields (`api-naming.md` section 12).
+      type: object
+      required:
+        - event
+        - id
+        - occurred_at
+        - data
+      properties:
+        event:
+          type: string
+          pattern: ^[a-z_]+\.[a-z_]+$
+          description: What happened. Clients ignore names they do not know.
+          examples:
+            - account.updated
+        id:
+          allOf:
+            - $ref: '#/components/schemas/ResourceId'
+          description: Identifies this message. The same event may arrive twice; clients drop an `id` they have already handled.
+        occurred_at:
+          $ref: '#/components/schemas/Timestamp'
+        data:
+          type: object
+          description: Depends on `event`.
+      examples:
+        - event: account.updated
+          id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+          occurred_at: '2026-12-24T08:30:00Z'
+          data:
+            id: 01938b6e-7c1a-7d2e-9f00-000000000001
+            language: en
+    ConnectionAuthenticate:
+      title: ConnectionAuthenticate
+      description: Payload of `connection.authenticate`.
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          properties:
+            event:
+              type: string
+              const: connection.authenticate
+            data:
+              type: object
+              required:
+                - access_token
+              properties:
+                access_token:
+                  type: string
+                  minLength: 1
+                  description: The same access token as in REST requests, without `Bearer`.
+    ConnectionReady:
+      title: ConnectionReady
+      description: Payload of `connection.ready`.
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          properties:
+            event:
+              type: string
+              const: connection.ready
+            data:
+              type: object
+              required:
+                - account_id
+                - access_token_expires_at
+              properties:
+                account_id:
+                  $ref: '#/components/schemas/ResourceId'
+                access_token_expires_at:
+                  allOf:
+                    - $ref: '#/components/schemas/Timestamp'
+                  description: Events stop at this time unless the client sends a new token first.
+                  format: date-time
+    ConnectionPing:
+      title: ConnectionPing
+      description: Payload of `connection.ping`.
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          properties:
+            event:
+              type: string
+              const: connection.ping
+            data:
+              type: object
+              description: Always empty.
+              maxProperties: 0
+    ConnectionError:
+      title: ConnectionError
+      description: Payload of `connection.error`.
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          properties:
+            event:
+              type: string
+              const: connection.error
+            data:
+              type: object
+              required:
+                - code
+                - title
+              properties:
+                code:
+                  type: string
+                  enum:
+                    - bad_request
+                    - unauthenticated
+                    - account_disabled
+                    - rate_limited
+                    - internal_error
+                  description: Stable code that clients branch on, with the same meaning as in REST errors. More may be added.
+                title:
+                  type: string
+                  description: Short summary in the account's language.
+                detail:
+                  type: string
+                  description: Explanation of this error, safe to show.
+    TokenExpired:
+      title: TokenExpired
+      description: Payload of `token.expired`.
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          properties:
+            event:
+              type: string
+              const: token.expired
+            data:
+              type: object
+              required:
+                - closes_at
+              properties:
+                closes_at:
+                  allOf:
+                    - $ref: '#/components/schemas/Timestamp'
+                  description: The server closes the connection at this time unless it gets a new token, 30 seconds after the message.
+                  format: date-time
+    AccountRole:
+      title: AccountRole
+      description: What an account may act as. More roles may be added, so clients ignore values they do not know.
+      type: string
+      enum:
+        - customer
+        - partner
+      examples:
+        - customer
+    roles:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      description: Roles of the account. One phone number has one account, which can be both customer and partner.
+      items:
+        $ref: '#/components/schemas/AccountRole'
+    display_name:
+      type:
+        - string
+        - 'null'
+      description: Name shown in the apps; `null` until the person sets it.
+      examples:
+        - Nguyễn Văn An
+    email:
+      type:
+        - string
+        - 'null'
+      format: email
+      description: Contact address, not verified and not used to sign in.
+      examples:
+        - an.nguyen@example.com
+    LanguageCode:
+      title: LanguageCode
+      description: BCP 47 language tag (ADR 0012). v1 supports `vi` (default) and `en`; `GET /v1/languages` returns the current list.
+      type: string
+      pattern: ^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$
+      examples:
+        - vi
+    avatar_url:
+      type:
+        - string
+        - 'null'
+      format: uri
+      description: Address of the profile picture; `null` when there is none.
+      examples:
+        - https://files.example.com/avatars/01938b6e.jpg
+    AccountGender:
+      title: AccountGender
+      description: Gender the person chose to share.
+      type: string
+      enum:
+        - female
+        - male
+        - other
+      examples:
+        - female
+    gender:
+      description: '`null` when not given.'
+      oneOf:
+        - $ref: '#/components/schemas/AccountGender'
+        - type: 'null'
+    birth_on:
+      type:
+        - string
+        - 'null'
+      format: date
+      description: Birth date; `null` when not given.
+      examples:
+        - '1990-04-30'
+    AccountUpdated:
+      title: AccountUpdated
+      description: Payload of `account.updated`.
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          properties:
+            event:
+              type: string
+              const: account.updated
+            data:
+              description: The account id and only the fields that changed, with the same names and types as in `GET /v1/me`.
+              type: object
+              required:
+                - id
+              minProperties: 2
+              properties:
+                id:
+                  $ref: '#/components/schemas/ResourceId'
+                roles:
+                  $ref: '#/components/schemas/roles'
+                display_name:
+                  $ref: '#/components/schemas/display_name'
+                email:
+                  $ref: '#/components/schemas/email'
+                language:
+                  $ref: '#/components/schemas/LanguageCode'
+                avatar_url:
+                  $ref: '#/components/schemas/avatar_url'
+                gender:
+                  $ref: '#/components/schemas/gender'
+                birth_on:
+                  $ref: '#/components/schemas/birth_on'
+asyncapi: 3.0.0
+defaultContentType: application/json
+channels:
+  realtime:
+    address: /v1/realtime
+    title: Realtime channel
+    description: The one connection of a signed-in app.
+    messages:
+      connection_authenticate:
+        $ref: '#/components/messages/connection_authenticate'
+      connection_ready:
+        $ref: '#/components/messages/connection_ready'
+      connection_ping:
+        $ref: '#/components/messages/connection_ping'
+      connection_error:
+        $ref: '#/components/messages/connection_error'
+      token_expired:
+        $ref: '#/components/messages/token_expired'
+      account_updated:
+        $ref: '#/components/messages/account_updated'
+operations:
+  authenticateConnection:
+    action: receive
+    title: Authenticate
+    summary: The client proves who it is, as the first message and again for every new access token.
+    channel:
+      $ref: '#/channels/realtime'
+    messages:
+      - $ref: '#/channels/realtime/messages/connection_authenticate'
+  sendConnectionStatus:
+    action: send
+    title: Connection status
+    summary: The server reports the state of the connection.
+    channel:
+      $ref: '#/channels/realtime'
+    messages:
+      - $ref: '#/channels/realtime/messages/connection_ready'
+      - $ref: '#/channels/realtime/messages/connection_ping'
+      - $ref: '#/channels/realtime/messages/connection_error'
+      - $ref: '#/channels/realtime/messages/token_expired'
+  sendAccountEvents:
+    action: send
+    title: Account events
+    summary: The server reports changes to the signed-in person's own account.
+    channel:
+      $ref: '#/channels/realtime'
+    messages:
+      - $ref: '#/channels/realtime/messages/account_updated'

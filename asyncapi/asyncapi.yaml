@@ -1,0 +1,193 @@
+asyncapi: 3.0.0
+info:
+  title: FixMeApp realtime channel
+  version: 0.1.0
+  description: |
+    One WebSocket connection per signed-in app, on which the server tells the app what changed.
+    Writes and reads stay on the REST API (`openapi/`).
+
+    **Delivery is best effort.** Events can be lost, repeated or arrive out of order. An event is
+    a hint to update the screen, never the source of truth: after every (re)connect, the app
+    reads what it shows again over REST. It drops an event whose `id` it has already handled.
+
+    ## Connect
+
+    1. Open `/v1/realtime`. Never put the access token in the URL, where it would end up in logs.
+    2. Send `connection.authenticate` with the access token as the first message, within 10 seconds.
+    3. Wait for `connection.ready`, then read the current state over REST. Events follow.
+
+    There is nothing to subscribe to: the server sends every event the account may see.
+
+    ## Keep the connection
+
+    - The server sends `connection.ping` every 30 seconds. The client does not answer. After 75 seconds without any message, the client treats the connection as lost and reconnects.
+    - An access token lasts 15 minutes, a connection can last longer. Shortly before `access_token_expires_at`, or on `token.expired`, the client gets new tokens with `POST /v1/auth/token/refresh` and sends `connection.authenticate` again **on the same connection**. The server answers `connection.ready`.
+    - Between `token.expired` and the new token no events are sent, so the client reads again over REST when it gets `connection.ready`.
+
+    ## When the connection closes
+
+    The server sends `connection.error` first when it can, then closes with one of these codes.
+
+    | Close code | `code` | What the client does |
+    |---|---|---|
+    | 4400 | `bad_request` | Do not reconnect; the client sent something wrong |
+    | 4401 | `unauthenticated` | Refresh the token, then reconnect; if the refresh fails, sign in again |
+    | 4403 | `account_disabled` | Do not reconnect; show the message |
+    | 4429 | `rate_limited` | Reconnect with backoff |
+    | 1011 | `internal_error` | Reconnect with backoff |
+    | any other, or none | | Reconnect with backoff |
+
+    Signing out closes the session's connection with 4401. Deleting the account closes all of its connections.
+
+    **Backoff**: wait a random time between 0 and 1 second, then up to 2, 4, 8, 16 and at most 30
+    seconds. Start again from 1 second after `connection.ready`. The random part keeps all apps
+    from reconnecting at the same moment after a restart. Reconnect at once when the network
+    comes back or the app returns to the foreground.
+  contact:
+    name: FixMeApp engineering
+defaultContentType: application/json
+servers:
+  api:
+    host: '{api_host}'
+    protocol: wss
+    description: Any environment, on the same host as the REST API. Local development uses `ws` on `localhost:8080`.
+    variables:
+      api_host:
+        description: Host and port of the API.
+        default: localhost:8080
+channels:
+  realtime:
+    address: /v1/realtime
+    title: Realtime channel
+    description: The one connection of a signed-in app.
+    messages:
+      connection_authenticate:
+        $ref: '#/components/messages/connection_authenticate'
+      connection_ready:
+        $ref: '#/components/messages/connection_ready'
+      connection_ping:
+        $ref: '#/components/messages/connection_ping'
+      connection_error:
+        $ref: '#/components/messages/connection_error'
+      token_expired:
+        $ref: '#/components/messages/token_expired'
+      account_updated:
+        $ref: '#/components/messages/account_updated'
+operations:
+  authenticateConnection:
+    action: receive
+    title: Authenticate
+    summary: The client proves who it is, as the first message and again for every new access token.
+    channel:
+      $ref: '#/channels/realtime'
+    messages:
+      - $ref: '#/channels/realtime/messages/connection_authenticate'
+  sendConnectionStatus:
+    action: send
+    title: Connection status
+    summary: The server reports the state of the connection.
+    channel:
+      $ref: '#/channels/realtime'
+    messages:
+      - $ref: '#/channels/realtime/messages/connection_ready'
+      - $ref: '#/channels/realtime/messages/connection_ping'
+      - $ref: '#/channels/realtime/messages/connection_error'
+      - $ref: '#/channels/realtime/messages/token_expired'
+  sendAccountEvents:
+    action: send
+    title: Account events
+    summary: The server reports changes to the signed-in person's own account.
+    channel:
+      $ref: '#/channels/realtime'
+    messages:
+      - $ref: '#/channels/realtime/messages/account_updated'
+components:
+  messages:
+    connection_authenticate:
+      name: connection.authenticate
+      title: Authenticate the connection
+      summary: Client to server. The first message, and again with every new access token.
+      payload:
+        $ref: schemas/ConnectionAuthenticate.yaml
+      examples:
+        - name: first_message
+          payload:
+            event: connection.authenticate
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e01
+            occurred_at: '2026-12-24T08:30:00Z'
+            data:
+              access_token: eyJhbGciOiJFUzI1NiJ9.example.signature
+    connection_ready:
+      name: connection.ready
+      title: The connection is ready
+      summary: The token was accepted and events follow. Read the current state over REST now.
+      payload:
+        $ref: schemas/ConnectionReady.yaml
+      examples:
+        - name: accepted
+          payload:
+            event: connection.ready
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e02
+            occurred_at: '2026-12-24T08:30:00Z'
+            data:
+              account_id: 01938b6e-7c1a-7d2e-9f00-000000000001
+              access_token_expires_at: '2026-12-24T08:45:00Z'
+    connection_ping:
+      name: connection.ping
+      title: The connection is alive
+      summary: Sent every 30 seconds. No answer needed.
+      payload:
+        $ref: schemas/ConnectionPing.yaml
+      examples:
+        - name: heartbeat
+          payload:
+            event: connection.ping
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e03
+            occurred_at: '2026-12-24T08:30:30Z'
+            data: {}
+    connection_error:
+      name: connection.error
+      title: The connection is about to close
+      summary: Says why, just before the server closes the connection.
+      payload:
+        $ref: schemas/ConnectionError.yaml
+      examples:
+        - name: invalid_token
+          payload:
+            event: connection.error
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e04
+            occurred_at: '2026-12-24T08:30:00Z'
+            data:
+              code: unauthenticated
+              title: Sign-in required
+              detail: The access token is missing or invalid
+    token_expired:
+      name: token.expired
+      title: The access token has expired
+      summary: Events are paused. Send a new token on the same connection before `closes_at`.
+      payload:
+        $ref: schemas/TokenExpired.yaml
+      examples:
+        - name: expired
+          payload:
+            event: token.expired
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e05
+            occurred_at: '2026-12-24T08:45:00Z'
+            data:
+              closes_at: '2026-12-24T08:45:30Z'
+    account_updated:
+      name: account.updated
+      title: The account changed
+      summary: Sent to every connected device of the account, also to the one that made the change.
+      payload:
+        $ref: schemas/AccountUpdated.yaml
+      examples:
+        - name: new_language
+          payload:
+            event: account.updated
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e06
+            occurred_at: '2026-12-24T08:31:12Z'
+            data:
+              id: 01938b6e-7c1a-7d2e-9f00-000000000001
+              display_name: Nguyễn Văn An
+              language: en
