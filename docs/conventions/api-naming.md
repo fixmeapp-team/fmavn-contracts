@@ -200,14 +200,15 @@ Errors use RFC 9457 problem details, `Content-Type: application/problem+json`, w
 
 ## 12. Realtime events
 
-Event names are `<resource>.<past_tense_verb>`, payloads carry the resource id and the changed fields:
+Every message has the same four fields. Event names are `<resource>.<past_tense_verb>`; `id` identifies the message, so clients can drop a repeated one; `data` carries the resource id and the changed fields:
 
 ```json
 {
   "event": "booking.status_changed",
+  "id": "01938b6f-0a2b-7c3d-8e4f-6a7b8c9d0e1f",
   "occurred_at": "2026-12-05T08:30:00Z",
   "data": { "id": "01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f", "status": "in_progress" }
 }
 ```
 
-Event payloads follow the same field rules as REST responses and are defined with AsyncAPI.
+Event payloads follow the same field rules as REST responses and are defined with AsyncAPI in `asyncapi/`. Messages about the connection itself are named `connection.<state>` and `token.expired`.

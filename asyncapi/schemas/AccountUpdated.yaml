@@ -1,0 +1,32 @@
+title: AccountUpdated
+description: Payload of `account.updated`.
+allOf:
+  - $ref: EventEnvelope.yaml
+  - type: object
+    properties:
+      event:
+        type: string
+        const: account.updated
+      data:
+        description: The account id and only the fields that changed, with the same names and types as in `GET /v1/me`.
+        type: object
+        required:
+          - id
+        minProperties: 2
+        properties:
+          id:
+            $ref: ../../openapi/shared/schemas/ResourceId.yaml
+          roles:
+            $ref: ../../openapi/identity/schemas/Account.yaml#/properties/roles
+          display_name:
+            $ref: ../../openapi/identity/schemas/Account.yaml#/properties/display_name
+          email:
+            $ref: ../../openapi/identity/schemas/Account.yaml#/properties/email
+          language:
+            $ref: ../../openapi/shared/schemas/LanguageCode.yaml
+          avatar_url:
+            $ref: ../../openapi/identity/schemas/Account.yaml#/properties/avatar_url
+          gender:
+            $ref: ../../openapi/identity/schemas/Account.yaml#/properties/gender
+          birth_on:
+            $ref: ../../openapi/identity/schemas/Account.yaml#/properties/birth_on

@@ -1,0 +1,19 @@
+title: TokenExpired
+description: Payload of `token.expired`.
+allOf:
+  - $ref: EventEnvelope.yaml
+  - type: object
+    properties:
+      event:
+        type: string
+        const: token.expired
+      data:
+        type: object
+        required:
+          - closes_at
+        properties:
+          closes_at:
+            allOf:
+              - $ref: ../../openapi/shared/schemas/Timestamp.yaml
+            description: The server closes the connection at this time unless it gets a new token, 30 seconds after the message.
+            format: date-time

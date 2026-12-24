@@ -1,0 +1,30 @@
+title: ConnectionError
+description: Payload of `connection.error`.
+allOf:
+  - $ref: EventEnvelope.yaml
+  - type: object
+    properties:
+      event:
+        type: string
+        const: connection.error
+      data:
+        type: object
+        required:
+          - code
+          - title
+        properties:
+          code:
+            type: string
+            enum:
+              - bad_request
+              - unauthenticated
+              - account_disabled
+              - rate_limited
+              - internal_error
+            description: Stable code that clients branch on, with the same meaning as in REST errors. More may be added.
+          title:
+            type: string
+            description: Short summary in the account's language.
+          detail:
+            type: string
+            description: Explanation of this error, safe to show.

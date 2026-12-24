@@ -1,0 +1,13 @@
+title: ConnectionPing
+description: Payload of `connection.ping`.
+allOf:
+  - $ref: EventEnvelope.yaml
+  - type: object
+    properties:
+      event:
+        type: string
+        const: connection.ping
+      data:
+        type: object
+        description: Always empty.
+        maxProperties: 0
