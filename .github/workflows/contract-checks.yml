@@ -1,0 +1,67 @@
+name: contract-checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: contract-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  contract-checks:
+    # Branch protection on main requires a check with this exact name.
+    name: contract-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    # The steps together are `npm run check`. Each one runs even when an earlier
+    # one failed, so one run shows every broken rule.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.11.1
+          cache: npm
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Install the pinned tools
+        id: install
+        run: |
+          npm ci
+          pip install --requirement scripts/requirements.txt
+
+      - name: Check that the bundle is current
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check:bundle
+
+      - name: Lint the contract
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint:openapi
+
+      - name: Check names and formats
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint:names
+
+      - name: Check the rules and shared components
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check:rules
+
+      - name: Check the docs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check:docs
+
+      - name: Generate and compile the clients
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check:clients

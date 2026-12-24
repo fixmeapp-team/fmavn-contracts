@@ -3,7 +3,8 @@
 Usage: python3 -I scripts/check_openapi_rules.py dist/openapi.yaml
 
 Exits 1 and lists every violation when a rule is broken. Redocly lint covers OpenAPI
-validity and example-to-schema checks; this script covers the project's own conventions.
+validity and example-to-schema checks, and Spectral (.spectral.yaml) covers names and
+shapes. This script covers the shared components and the list of public endpoints.
 """
 import re
 import sys
@@ -11,7 +12,6 @@ from pathlib import Path
 
 import yaml
 
-SNAKE_CASE_PATTERN = re.compile(r'^[a-z][a-z0-9_]*$')
 PUBLIC_PATH_ITEMS = {'/v1/health', '/v1/languages'}
 PROBLEM_MEDIA_TYPE = 'application/problem+json'
 PROBLEM_REQUIRED_ITEMS = {'type', 'title', 'status', 'code'}
@@ -32,26 +32,6 @@ def resolve_local_ref(contract_map, node_value):
     return node_value
 
 
-def collect_property_names(node_value, location_text, found_items):
-    """Collect (location, property name) pairs from every `properties` map in the document."""
-    if isinstance(node_value, dict):
-        for key_name, child_value in node_value.items():
-            if key_name == 'properties' and isinstance(child_value, dict):
-                found_items.extend((location_text, property_name) for property_name in child_value)
-            collect_property_names(child_value, f'{location_text}/{key_name}', found_items)
-    elif isinstance(node_value, list):
-        for item_index, child_value in enumerate(node_value):
-            collect_property_names(child_value, f'{location_text}/{item_index}', found_items)
-
-
-def check_property_names(contract_map, problem_items):
-    property_items = []
-    collect_property_names(contract_map, '#', property_items)
-    for location_text, property_name in property_items:
-        if not SNAKE_CASE_PATTERN.match(property_name):
-            problem_items.append(f'A6 property "{property_name}" is not snake_case at {location_text}')
-
-
 def check_problem_responses(contract_map, problem_items):
     for response_name, response_value in contract_map['components'].get('responses', {}).items():
         content_map = resolve_local_ref(contract_map, response_value).get('content', {})
@@ -62,16 +42,6 @@ def check_problem_responses(contract_map, problem_items):
         missing_items = PROBLEM_REQUIRED_ITEMS - set(example_value)
         if missing_items:
             problem_items.append(f'A5 response {response_name} example lacks {sorted(missing_items)}')
-    for path_name, path_value in contract_map.get('paths', {}).items():
-        for method_name, operation_value in path_value.items():
-            if method_name not in HTTP_METHOD_ITEMS:
-                continue
-            for status_code, response_value in operation_value.get('responses', {}).items():
-                if not str(status_code).startswith(('4', '5')):
-                    continue
-                content_map = resolve_local_ref(contract_map, response_value).get('content', {})
-                if set(content_map) != {PROBLEM_MEDIA_TYPE}:
-                    problem_items.append(f'A5 {method_name.upper()} {path_name} {status_code} is not only {PROBLEM_MEDIA_TYPE}')
 
 
 def check_money_schemas(contract_map, problem_items):
@@ -81,14 +51,6 @@ def check_money_schemas(contract_map, problem_items):
         problem_items.append('A7 MoneyAmount must be an integer (whole đồng)')
     if schema_map['CurrencyCode'].get('enum') != ['VND']:
         problem_items.append('A7 CurrencyCode must allow only VND in v1')
-    for schema_name, schema_value in schema_map.items():
-        property_map = schema_value.get('properties', {})
-        has_money = any(
-            isinstance(property_value, dict) and property_value.get('$ref', '').endswith('/MoneyAmount')
-            for property_value in property_map.values()
-        )
-        if has_money and 'currency' not in property_map:
-            problem_items.append(f'A7 schema {schema_name} has money fields but no currency')
 
 
 def check_localized_text(contract_map, problem_items):
@@ -127,7 +89,6 @@ def run_all_checks(contract_path):
     contract_map = load_contract(contract_path)
     problem_items = []
     for check_function in (
-        check_property_names,
         check_problem_responses,
         check_money_schemas,
         check_localized_text,
