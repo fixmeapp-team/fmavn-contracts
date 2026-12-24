@@ -1,0 +1,16 @@
+# Changelog
+
+What changed in the FixMeApp contract, for the people who build against it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The README says how to [add an entry](README.md#versions-and-releases) and how to [pin a version](README.md#using-the-contract-in-another-repository).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-24
+
+First version. While the version is 0.x, the contract is still being shaped, and a new minor version may contain breaking changes.
+
+### Added
+
+- Shared building blocks: problem details for errors, ids, timestamps, money, localized text, list pages and their parameters.
+- `system`: `GET /v1/health` and `GET /v1/languages`.
+- `identity`: sign-in with a phone number and an SMS code (`POST /v1/auth/otp`, `POST /v1/auth/otp/verify`), `POST /v1/auth/token/refresh`, `POST /v1/auth/sign-out`, and the person's own account (`GET`, `PATCH` and `DELETE /v1/me`).
+- Realtime channel `/v1/realtime`: connecting, authentication, heartbeat, reconnecting, and the first event, `account.updated`.

@@ -66,6 +66,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check:docs
 
+      - name: Check the versions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check:versions
+
       - name: Generate and compile the clients
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check:clients
