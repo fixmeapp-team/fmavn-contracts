@@ -1,0 +1,63 @@
+# Rules from docs/conventions/api-naming.md that a machine can check.
+# OpenAPI validity and examples are Redocly's job (redocly.yaml).
+functionsDir: ./spectral/functions
+functions:
+  - checkPropertyNames
+  - checkEnumNames
+  - checkCollectionNames
+  - checkListShape
+  - checkMoneyCurrency
+  - checkProblemContent
+rules:
+  fixme-property-names:
+    description: Fields are snake_case, with the suffix or prefix of their kind (section 1).
+    message: '{{error}}'
+    severity: error
+    given: $..properties
+    then:
+      function: checkPropertyNames
+  fixme-enum-names:
+    description: Enum values are lowercase snake_case strings (section 7).
+    message: '{{error}}'
+    severity: error
+    given: $..[?(@ && @.enum)]
+    then:
+      function: checkEnumNames
+  fixme-path-format:
+    description: Paths start with /v1, use lowercase words joined by dashes, and name ids {<resource>_id} (section 2).
+    message: 'Path "{{property}}" must look like /v1/bookings/{booking_id}/cancel (section 2).'
+    severity: error
+    given: $.paths
+    then:
+      field: '@key'
+      function: pattern
+      functionOptions:
+        match: '^/v1(/([a-z][a-z0-9]*(-[a-z0-9]+)*|\{[a-z][a-z0-9_]*_id\}))+$'
+  fixme-collection-names:
+    description: Collections are plural nouns (section 2).
+    message: '{{error}}'
+    severity: error
+    given: $.paths
+    then:
+      function: checkCollectionNames
+  fixme-list-shape:
+    description: Lists return items, next_cursor and has_more, never a bare array (section 8).
+    message: '{{error}}'
+    severity: error
+    given: $.paths[*][get,post,put,patch,delete].responses[?(@property.match(/^2/))].content[*].schema
+    then:
+      function: checkListShape
+  fixme-money-currency:
+    description: A resource with money has one currency field (section 5).
+    message: '{{error}}'
+    severity: error
+    given: $..[?(@ && @.properties)]
+    then:
+      function: checkMoneyCurrency
+  fixme-problem-json:
+    description: Every 4xx and 5xx response is application/problem+json only (section 9).
+    message: '{{error}}'
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^[45]/) || @property === 'default')]
+    then:
+      function: checkProblemContent

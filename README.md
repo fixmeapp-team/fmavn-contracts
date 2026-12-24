@@ -9,21 +9,38 @@ The API contract for FixMeApp: what the API accepts and returns, written before 
 | `docs/conventions/` | Naming and format rules every endpoint follows ([api-naming.md](docs/conventions/api-naming.md)) |
 | `docs/adr/` | Architecture decisions that span repositories ([index](docs/adr/README.md)) |
 | `docs/legacy-domain-inventory.md` | What the legacy system stores and does, as input for the contract |
-| `scripts/` | Checks for the project's own conventions |
+| `.spectral.yaml`, `spectral/` | The naming and format rules a machine can check, and a file that breaks each of them |
+| `scripts/` | The other checks: bundle, shared components, docs, generated clients |
 
 ## Commands
 
-Needs Node.js 20 or later, and Python 3 with PyYAML (`pip install pyyaml`) for `npm run check`.
+Needs Node.js 22 or later, Python 3 with PyYAML (`pip install -r scripts/requirements.txt`), and Docker for `check:clients`.
 
 ```sh
 npm ci              # install the pinned tools
-npm run lint        # validate the OpenAPI source (Redocly, strict rules)
 npm run bundle      # write dist/openapi.yaml; commit the result
 npm run preview     # browse the docs at http://localhost:8080
-npm run check       # bundle, lint both files and run the convention checks; run before every pull request
+npm run check       # every check below; run before every pull request
 ```
 
 A pull request that changes `openapi/` must also commit the regenerated `dist/openapi.yaml`.
+
+## Checks on every pull request
+
+The GitHub Actions workflow [`contract-checks`](.github/workflows/contract-checks.yml) runs the same steps as `npm run check`:
+
+| Command | Fails when |
+|---|---|
+| `npm run check:bundle` | `dist/openapi.yaml` is not what `npm run bundle` writes |
+| `npm run lint:openapi` | the contract is not valid OpenAPI, or an example does not match its schema (Redocly) |
+| `npm run lint:names` | a name or shape breaks [api-naming.md](docs/conventions/api-naming.md) (Spectral) |
+| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component changed its meaning, or an endpoint is public without being on the list |
+| `npm run check:docs` | an ADR lacks a section or its row in the index, a relative link is dead, or a JSON example is not valid JSON |
+| `npm run check:clients` | the Dart (`dart-dio`) or TypeScript (`typescript-fetch`) client cannot be generated or does not compile |
+
+To add a naming rule: write it in `.spectral.yaml`, and add a line that breaks it to `spectral/tests/broken-openapi.yaml` with a `# breaks: <rule>` comment.
+
+Every tool version is pinned: `package-lock.json`, `scripts/requirements.txt`, and the image tags at the top of `scripts/check_clients.sh`. After changing the generator's version, generate the Dart client once, run `dart pub get` in it, and copy its `pubspec.lock` to `scripts/clients/dart-dio.pubspec.lock`.
 
 ## Layout of `openapi/`
 
@@ -50,7 +67,7 @@ File names of schemas, parameters, responses and headers must equal their compon
 2. Write each schema in its own file; reference shared parts with relative paths, for example `$ref: ../../shared/schemas/MoneyAmount.yaml`.
 3. Write each path in `paths/`; reuse shared parameters and error responses instead of redefining them.
 4. Add the paths under `paths:` and a tag under `tags:` in `openapi/openapi.yaml`.
-5. Run `npm run check` and commit the regenerated `dist/openapi.yaml`.
+5. Run `npm run bundle`, then `npm run check`, and commit the regenerated `dist/openapi.yaml`.
 
 ## Rules in short
 

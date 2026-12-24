@@ -1,0 +1,75 @@
+# Breaks every rule in .spectral.yaml on purpose. scripts/check_spectral_rules.mjs
+# compares what Spectral reports with the "breaks:" comments.
+openapi: 3.1.0
+info:
+  title: Broken contract
+  version: 0.0.0
+paths:
+  /bookings: # breaks: fixme-path-format
+    get:
+      responses:
+        '200':
+          description: Bare array
+          content:
+            application/json:
+              schema: # breaks: fixme-list-shape
+                type: array
+                items: { type: string }
+  /v1/booking/{booking_id}: # breaks: fixme-collection-names
+    get:
+      responses:
+        '200':
+          description: Wrong names
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WrongNames' }
+        '404': # breaks: fixme-problem-json
+          description: Wrong media type
+          content:
+            application/json:
+              schema: { type: object }
+  /v1/address: # breaks: fixme-collection-names
+    get:
+      responses:
+        '200':
+          description: List without paging fields
+          content:
+            application/json:
+              schema: # breaks: fixme-list-shape
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { type: string } }
+  /v1/wallets:
+    get:
+      responses:
+        '200':
+          description: Money without a currency
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WalletBalance' }
+components:
+  schemas:
+    WrongNames:
+      type: object
+      properties:
+        bookingStatus: { type: string } # breaks: fixme-property-names
+        created: { type: string, format: date-time } # breaks: fixme-property-names
+        started_at: { type: string } # breaks: fixme-property-names
+        birthday: { type: string, format: date } # breaks: fixme-property-names
+        partner: { type: string, format: uuid } # breaks: fixme-property-names
+        verified: { type: boolean } # breaks: fixme-property-names
+        status:
+          type: string
+          enum:
+            - done
+            - InProgress # breaks: fixme-enum-names
+        id: { type: string, format: uuid }
+        canceled_at: { type: [string, 'null'], format: date-time }
+    WalletBalance: # breaks: fixme-money-currency
+      type: object
+      properties:
+        balance: { $ref: '#/components/schemas/MoneyAmount' }
+    MoneyAmount:
+      title: MoneyAmount
+      type: integer
