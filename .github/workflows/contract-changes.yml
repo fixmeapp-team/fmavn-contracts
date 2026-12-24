@@ -1,0 +1,41 @@
+name: contract-changes
+
+# Compares a pull request with its base branch. Also runs when the label or the
+# base branch changes, because both change the answer.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-changes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-changes:
+    # Branch protection on main requires a check with this exact name.
+    name: contract-changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history, to find where the branch started.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Install the pinned tools
+        run: pip install --requirement scripts/requirements.txt
+
+      - name: Check the changelog and breaking changes
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          BREAKING_CHANGE_ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
+        run: python3 -I scripts/check_changes.py "origin/$BASE_BRANCH"

@@ -1,0 +1,58 @@
+name: release
+
+# Started by hand on main: Actions > release > Run workflow. Releases the version
+# that is written in the contract; see "Versions and releases" in README.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.11.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Install the pinned tools
+        run: |
+          npm ci
+          pip install --requirement scripts/requirements.txt
+
+      - name: Check the contract
+        run: npm run check
+
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          contract_version=$(python3 -I scripts/check_versions.py --print-version)
+          release_tag="v$contract_version"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$release_tag" >/dev/null 2>&1; then
+            echo "::error::$release_tag is already released. Raise the version first (README.md, Versions and releases)."
+            exit 1
+          fi
+          python3 -I scripts/check_versions.py --print-notes >"$RUNNER_TEMP/release-notes.md"
+          gh release create "$release_tag" dist/openapi.yaml dist/asyncapi.yaml \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$release_tag" --notes-file "$RUNNER_TEMP/release-notes.md"
