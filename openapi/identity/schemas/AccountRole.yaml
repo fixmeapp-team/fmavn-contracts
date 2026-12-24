@@ -1,0 +1,8 @@
+title: AccountRole
+description: What an account may act as. More roles may be added, so clients ignore values they do not know.
+type: string
+enum:
+  - customer
+  - partner
+examples:
+  - customer

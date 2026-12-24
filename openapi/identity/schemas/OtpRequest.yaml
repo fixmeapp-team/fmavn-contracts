@@ -1,0 +1,14 @@
+title: OtpRequest
+description: Asks for a one-time code by SMS.
+type: object
+required:
+  - phone_number
+  - app
+properties:
+  phone_number:
+    $ref: PhoneNumber.yaml
+  app:
+    $ref: ClientApp.yaml
+examples:
+  - phone_number: '+84901234567'
+    app: customer

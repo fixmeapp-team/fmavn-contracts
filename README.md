@@ -34,7 +34,7 @@ The GitHub Actions workflow [`contract-checks`](.github/workflows/contract-check
 | `npm run check:bundle` | `dist/openapi.yaml` is not what `npm run bundle` writes |
 | `npm run lint:openapi` | the contract is not valid OpenAPI, or an example does not match its schema (Redocly) |
 | `npm run lint:names` | a name or shape breaks [api-naming.md](docs/conventions/api-naming.md) (Spectral) |
-| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component changed its meaning, or an endpoint is public without being on the list |
+| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component or a sign-in rule changed its meaning, or an endpoint is public without being on the list |
 | `npm run check:docs` | an ADR lacks a section or its row in the index, a relative link is dead, or a JSON example is not valid JSON |
 | `npm run check:clients` | the Dart (`dart-dio`) or TypeScript (`typescript-fetch`) client cannot be generated or does not compile |
 
@@ -54,7 +54,7 @@ openapi/
 │   │                       AcceptLanguage, IdempotencyKey
 │   ├── responses/          BadRequest (400) … ServiceUnavailable (503), all problem+json
 │   └── headers/            RetryAfter
-└── <module>/               one folder per module (system today; identity, catalog, booking … next)
+└── <module>/               one folder per module (system, identity; catalog, booking … next)
     ├── paths/              one file per path, lower-case with dashes (bookings.yaml, booking-cancel.yaml)
     └── schemas/            one file per schema, named exactly like the schema (Booking.yaml)
 ```

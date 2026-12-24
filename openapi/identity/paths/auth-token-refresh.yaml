@@ -1,0 +1,64 @@
+post:
+  operationId: refreshTokens
+  tags:
+    - identity
+  summary: Get new tokens
+  description: |
+    Exchanges the refresh token for a new access token **and a new refresh token**. No access
+    token needed. Call it when a request answers `401 token_expired`, or shortly before
+    `access_token_expires_at`.
+
+    - Each refresh token works once. Store the new one before using the new access token.
+    - Using an old refresh token again means that it may have been stolen: the session is revoked and the answer is `401 refresh_token_reused`. The person signs in again.
+    - An app sends one refresh at a time, and lets its other requests wait for the result.
+    - An unknown, expired or revoked refresh token is `401 unauthenticated`. The person signs in again.
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/TokenRefresh.yaml
+        example:
+          refresh_token: rt_example_7f3c1b
+  responses:
+    '200':
+      description: New tokens; the old refresh token no longer works.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/SessionTokens.yaml
+          example:
+            access_token: eyJhbGciOiJFUzI1NiJ9.example.signature
+            access_token_expires_at: '2026-12-24T09:00:00Z'
+            refresh_token: rt_example_a91e44
+            refresh_token_expires_at: '2027-01-23T08:45:00Z'
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      description: The refresh token was not accepted; sign in again
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../../shared/schemas/ProblemDetails.yaml
+          examples:
+            unauthenticated:
+              summary: Unknown, expired or revoked
+              value:
+                type: /problems/unauthenticated
+                title: Sign-in required
+                status: 401
+                code: unauthenticated
+                detail: Your session has ended. Sign in again
+            refresh_token_reused:
+              summary: Used before; the session is now revoked
+              value:
+                type: /problems/refresh_token_reused
+                title: Sign-in required
+                status: 401
+                code: refresh_token_reused
+                detail: Your session was ended for your safety. Sign in again
+    '403':
+      $ref: ../responses/AccountDisabled.yaml
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml

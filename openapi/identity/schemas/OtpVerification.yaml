@@ -1,0 +1,22 @@
+title: OtpVerification
+description: Proves that the person holds the phone number.
+type: object
+required:
+  - phone_number
+  - app
+  - code
+properties:
+  phone_number:
+    $ref: PhoneNumber.yaml
+  app:
+    $ref: ClientApp.yaml
+  code:
+    type: string
+    pattern: '^[0-9]{6}$'
+    description: The 6-digit code from the SMS, as a string, because it may start with 0.
+    examples:
+      - '048213'
+examples:
+  - phone_number: '+84901234567'
+    app: customer
+    code: '048213'

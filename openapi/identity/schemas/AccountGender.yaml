@@ -1,0 +1,9 @@
+title: AccountGender
+description: Gender the person chose to share.
+type: string
+enum:
+  - female
+  - male
+  - other
+examples:
+  - female

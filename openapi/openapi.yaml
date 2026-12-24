@@ -26,11 +26,31 @@ security:
 tags:
   - name: system
     description: Health and service information.
+  - name: identity
+    description: |
+      Sign-in by phone number and SMS code, sessions, and the signed-in person's own account.
+
+      1. `POST /v1/auth/otp` sends a code.
+      2. `POST /v1/auth/otp/verify` exchanges the code for an access token (15 minutes) and a refresh token (30 days).
+      3. Every other request sends the access token. After `401 token_expired`, `POST /v1/auth/token/refresh` gives new tokens.
+      4. `POST /v1/auth/sign-out` ends the session.
+
+      Back-office staff sign-in is not part of this contract yet. It is a follow-up; these endpoints never give a staff role.
 paths:
   /v1/health:
     $ref: system/paths/health.yaml
   /v1/languages:
     $ref: system/paths/languages.yaml
+  /v1/auth/otp:
+    $ref: identity/paths/auth-otp.yaml
+  /v1/auth/otp/verify:
+    $ref: identity/paths/auth-otp-verify.yaml
+  /v1/auth/token/refresh:
+    $ref: identity/paths/auth-token-refresh.yaml
+  /v1/auth/sign-out:
+    $ref: identity/paths/auth-sign-out.yaml
+  /v1/me:
+    $ref: identity/paths/me.yaml
 components:
   securitySchemes:
     bearer_auth:

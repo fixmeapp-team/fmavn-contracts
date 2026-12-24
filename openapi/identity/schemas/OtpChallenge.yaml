@@ -1,0 +1,20 @@
+title: OtpChallenge
+description: When the code stops working and when a new one may be requested. The same for every phone number, with or without an account.
+type: object
+required:
+  - expires_at
+  - resend_at
+properties:
+  expires_at:
+    allOf:
+      - $ref: ../../shared/schemas/Timestamp.yaml
+    description: The code is valid until this time, 3 minutes after the request.
+    format: date-time
+  resend_at:
+    allOf:
+      - $ref: ../../shared/schemas/Timestamp.yaml
+    description: A new code may be requested from this time on, 60 seconds after the request.
+    format: date-time
+examples:
+  - expires_at: '2026-12-24T08:33:00Z'
+    resend_at: '2026-12-24T08:31:00Z'

@@ -1,0 +1,19 @@
+title: SignInResult
+description: Tokens of the new session, and whether this sign-in created the account.
+allOf:
+  - $ref: SessionTokens.yaml
+  - type: object
+    required:
+      - is_new_account
+    properties:
+      is_new_account:
+        type: boolean
+        description: True when this sign-in created the account, so the app can ask for a name.
+        examples:
+          - true
+examples:
+  - access_token: eyJhbGciOiJFUzI1NiJ9.example.signature
+    access_token_expires_at: '2026-12-24T08:45:00Z'
+    refresh_token: rt_example_7f3c1b
+    refresh_token_expires_at: '2027-01-23T08:30:00Z'
+    is_new_account: true
