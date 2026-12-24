@@ -1,0 +1,83 @@
+post:
+  operationId: verifyOtp
+  tags:
+    - identity
+  summary: Sign in with the code
+  description: |
+    Exchanges a correct code for the tokens of a new session. No authentication.
+
+    - The first sign-in with a phone number creates the account, with the role of `app`.
+    - Signing in to the other app later adds that role to the same account.
+    - After **5 wrong codes** the code is void, even if the right one is sent next. The app must request a new one.
+    - A code works once.
+
+    | `code` | What the app does |
+    |---|---|
+    | `invalid_otp` | Let the person try again |
+    | `otp_expired` | Request a new code |
+    | `otp_attempts_exceeded` | Request a new code |
+    | `account_disabled` | Show the message; signing in is not possible |
+
+    A phone number that never requested a code gets `invalid_otp`. `account_disabled` is only
+    returned for a correct code, so it never tells a stranger that an account exists.
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/OtpVerification.yaml
+        example:
+          phone_number: '+84901234567'
+          app: customer
+          code: '048213'
+  responses:
+    '200':
+      description: Signed in.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/SignInResult.yaml
+          example:
+            access_token: eyJhbGciOiJFUzI1NiJ9.example.signature
+            access_token_expires_at: '2026-12-24T08:45:00Z'
+            refresh_token: rt_example_7f3c1b
+            refresh_token_expires_at: '2027-01-23T08:30:00Z'
+            is_new_account: true
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '403':
+      $ref: ../responses/AccountDisabled.yaml
+    '422':
+      description: The code was not accepted
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../../shared/schemas/ProblemDetails.yaml
+          examples:
+            invalid_otp:
+              summary: Wrong code
+              value:
+                type: /problems/invalid_otp
+                title: Wrong code
+                status: 422
+                code: invalid_otp
+                detail: The code is not correct. Try again
+            otp_expired:
+              summary: Code older than 3 minutes
+              value:
+                type: /problems/otp_expired
+                title: Code expired
+                status: 422
+                code: otp_expired
+                detail: The code has expired. Request a new one
+            otp_attempts_exceeded:
+              summary: Fifth wrong code, or any code after it
+              value:
+                type: /problems/otp_attempts_exceeded
+                title: Too many wrong codes
+                status: 422
+                code: otp_attempts_exceeded
+                detail: This code can no longer be used. Request a new one
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml

@@ -1,0 +1,14 @@
+title: TokenRefresh
+description: Exchanges a refresh token for new tokens.
+type: object
+required:
+  - refresh_token
+properties:
+  refresh_token:
+    type: string
+    minLength: 1
+    description: The newest refresh token of the session.
+    examples:
+      - rt_example_7f3c1b
+examples:
+  - refresh_token: rt_example_7f3c1b

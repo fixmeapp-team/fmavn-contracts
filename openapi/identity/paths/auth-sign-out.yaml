@@ -1,0 +1,15 @@
+post:
+  operationId: signOut
+  tags:
+    - identity
+  summary: Sign out
+  description: |
+    Revokes the session of the access token: its refresh token stops working at once. Other
+    devices stay signed in. The app deletes both tokens, also when this request fails.
+  responses:
+    '204':
+      description: Signed out.
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../responses/AccountDisabled.yaml

@@ -4,7 +4,8 @@ Usage: python3 -I scripts/check_openapi_rules.py dist/openapi.yaml
 
 Exits 1 and lists every violation when a rule is broken. Redocly lint covers OpenAPI
 validity and example-to-schema checks, and Spectral (.spectral.yaml) covers names and
-shapes. This script covers the shared components and the list of public endpoints.
+shapes. This script covers the shared components, the list of public endpoints and the
+sign-in rules.
 """
 import re
 import sys
@@ -12,7 +13,17 @@ from pathlib import Path
 
 import yaml
 
-PUBLIC_PATH_ITEMS = {'/v1/health', '/v1/languages'}
+PUBLIC_PATH_ITEMS = {
+    '/v1/health',
+    '/v1/languages',
+    '/v1/auth/otp',
+    '/v1/auth/otp/verify',
+    '/v1/auth/token/refresh',
+}
+OTP_REQUEST_STATUS_ITEMS = {'202', '400', '429'}
+IDENTITY_ERROR_ITEMS = {
+    'invalid_otp', 'otp_expired', 'otp_attempts_exceeded', 'rate_limited', 'account_disabled', 'refresh_token_reused',
+}
 PROBLEM_MEDIA_TYPE = 'application/problem+json'
 PROBLEM_REQUIRED_ITEMS = {'type', 'title', 'status', 'code'}
 HTTP_METHOD_ITEMS = {'get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace'}
@@ -85,6 +96,51 @@ def check_security_rules(contract_map, problem_items):
                 problem_items.append(f'A10 {method_name.upper()} {path_name} is public but not on the public list')
 
 
+def check_text_pattern(schema_name, text_pattern, accepted_items, rejected_items, problem_items):
+    for sample_text in accepted_items:
+        if not re.search(text_pattern, sample_text):
+            problem_items.append(f'identity: {schema_name} must accept {sample_text}')
+    for sample_text in rejected_items:
+        if re.search(text_pattern, sample_text):
+            problem_items.append(f'identity: {schema_name} must reject {sample_text}')
+
+
+def collect_error_codes(contract_map, path_prefixes):
+    error_codes = set()
+    for path_name, path_value in contract_map['paths'].items():
+        if not path_name.startswith(path_prefixes):
+            continue
+        for operation_value in path_value.values():
+            for response_value in operation_value['responses'].values():
+                content_map = resolve_local_ref(contract_map, response_value).get('content', {})
+                problem_content = content_map.get(PROBLEM_MEDIA_TYPE, {})
+                example_items = [problem_content.get('example', {})]
+                example_items += [example_item['value'] for example_item in problem_content.get('examples', {}).values()]
+                error_codes.update(example_item.get('code') for example_item in example_items)
+    return error_codes
+
+
+def check_identity_rules(contract_map, problem_items):
+    schema_map = contract_map['components']['schemas']
+    check_text_pattern(
+        'PhoneNumber', schema_map['PhoneNumber']['pattern'],
+        ['+84901234567', '+84351234567'], ['0901234567', '84901234567', '+8490123456', '+849012345678', '+14155550123'],
+        problem_items,
+    )
+    check_text_pattern(
+        'OtpVerification.code', schema_map['OtpVerification']['properties']['code']['pattern'],
+        ['048213'], ['12345', '1234567', '12a456'],
+        problem_items,
+    )
+    # Any other status could tell whether a phone number has an account.
+    otp_statuses = set(contract_map['paths']['/v1/auth/otp']['post']['responses'])
+    if otp_statuses != OTP_REQUEST_STATUS_ITEMS:
+        problem_items.append(f'identity: POST /v1/auth/otp must answer only {sorted(OTP_REQUEST_STATUS_ITEMS)}')
+    missing_codes = IDENTITY_ERROR_ITEMS - collect_error_codes(contract_map, ('/v1/auth', '/v1/me'))
+    if missing_codes:
+        problem_items.append(f'identity: no response example for {sorted(missing_codes)}')
+
+
 def run_all_checks(contract_path):
     contract_map = load_contract(contract_path)
     problem_items = []
@@ -94,6 +150,7 @@ def run_all_checks(contract_path):
         check_localized_text,
         check_list_shape,
         check_security_rules,
+        check_identity_rules,
     ):
         check_function(contract_map, problem_items)
     return problem_items

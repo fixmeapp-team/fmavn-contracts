@@ -1,0 +1,11 @@
+description: Account disabled
+content:
+  application/problem+json:
+    schema:
+      $ref: ../../shared/schemas/ProblemDetails.yaml
+    example:
+      type: /problems/account_disabled
+      title: Account disabled
+      status: 403
+      code: account_disabled
+      detail: This account is disabled. Contact support

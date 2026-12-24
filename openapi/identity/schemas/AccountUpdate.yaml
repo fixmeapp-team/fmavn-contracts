@@ -1,0 +1,41 @@
+title: AccountUpdate
+description: Fields to change. Fields left out keep their value; `null` clears a field that allows it.
+type: object
+minProperties: 1
+properties:
+  display_name:
+    type:
+      - string
+      - 'null'
+    minLength: 1
+    maxLength: 100
+    description: Name shown in the apps.
+    examples:
+      - Nguyễn Văn An
+  email:
+    type:
+      - string
+      - 'null'
+    format: email
+    maxLength: 254
+    description: Contact address. It is not verified and not used to sign in.
+    examples:
+      - an.nguyen@example.com
+  language:
+    $ref: ../../shared/schemas/LanguageCode.yaml
+  gender:
+    description: '`null` clears it.'
+    oneOf:
+      - $ref: AccountGender.yaml
+      - type: 'null'
+  birth_on:
+    type:
+      - string
+      - 'null'
+    format: date
+    description: Birth date, in the past.
+    examples:
+      - '1990-04-30'
+examples:
+  - display_name: Nguyễn Văn An
+    language: en

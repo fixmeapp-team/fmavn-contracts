@@ -1,0 +1,8 @@
+title: ClientApp
+description: The app the person signs in to. It decides which role the account gets.
+type: string
+enum:
+  - customer
+  - partner
+examples:
+  - customer

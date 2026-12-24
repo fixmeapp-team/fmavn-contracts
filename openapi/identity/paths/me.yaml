@@ -1,0 +1,82 @@
+get:
+  operationId: getMyAccount
+  tags:
+    - identity
+  summary: Read my account
+  description: The account of the access token.
+  responses:
+    '200':
+      description: The account.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Account.yaml
+          example: &account_example
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+            phone_number: '+84901234567'
+            roles:
+              - customer
+            display_name: Nguyễn Văn An
+            email: null
+            language: vi
+            avatar_url: null
+            gender: null
+            birth_on: '1990-04-30'
+            created_at: '2026-12-24T08:30:00Z'
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../responses/AccountDisabled.yaml
+patch:
+  operationId: updateMyAccount
+  tags:
+    - identity
+  summary: Change my account
+  description: |
+    Changes only the fields that are sent; `null` clears a field. The phone number cannot be
+    changed here: that needs a new code and gets its own endpoint later. The profile picture
+    gets its endpoint together with file uploads.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/AccountUpdate.yaml
+        example:
+          display_name: Nguyễn Văn An
+          birth_on: '1990-04-30'
+  responses:
+    '200':
+      description: The account after the change.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Account.yaml
+          example: *account_example
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../responses/AccountDisabled.yaml
+    '422':
+      $ref: ../../shared/responses/ValidationFailed.yaml
+delete:
+  operationId: deleteMyAccount
+  tags:
+    - identity
+  summary: Delete my account
+  description: |
+    Deletes the account of the access token, for all roles. The app asks the person to confirm
+    first; there is no undo.
+
+    - **At once**: every session on every device is revoked, and the account can no longer be read or used.
+    - Signing in with the same phone number later creates a new, empty account.
+    - **Later**: personal data is removed. The time limit, and what the law requires us to keep (such as invoices), is still to be decided and will be written here.
+  responses:
+    '204':
+      description: The account is deleted and signed out everywhere.
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../responses/AccountDisabled.yaml

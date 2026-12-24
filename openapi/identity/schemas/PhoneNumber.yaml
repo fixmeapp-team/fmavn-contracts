@@ -1,0 +1,6 @@
+title: PhoneNumber
+description: Mobile phone number in E.164 format. v1 accepts Vietnamese mobile numbers only. Apps turn `0901234567` into `+84901234567` before sending.
+type: string
+pattern: '^\+84[35789][0-9]{8}$'
+examples:
+  - '+84901234567'

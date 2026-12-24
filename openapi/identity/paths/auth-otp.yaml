@@ -1,0 +1,54 @@
+post:
+  operationId: requestOtp
+  tags:
+    - identity
+  summary: Request a sign-in code
+  description: |
+    Sends a 6-digit code by SMS, in the language of `Accept-Language`. No authentication.
+
+    - The code is valid for **3 minutes** and only for the `app` it was requested for.
+    - A new code may be requested after **60 seconds**; it replaces the old one.
+    - At most **5 codes per phone number per hour**. Above that, or when asking again too early, the answer is `429 rate_limited` with `Retry-After`.
+
+    The answer is the same whether or not the phone number has an account, and also when the
+    account is disabled, so it never tells who uses FixMeApp. An invalid phone number is `400`.
+  security: []
+  parameters:
+    - $ref: ../../shared/parameters/AcceptLanguage.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/OtpRequest.yaml
+        example:
+          phone_number: '+84901234567'
+          app: customer
+  responses:
+    '202':
+      description: Accepted. If the number can receive SMS, the code arrives within seconds.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/OtpChallenge.yaml
+          example:
+            expires_at: '2026-12-24T08:33:00Z'
+            resend_at: '2026-12-24T08:31:00Z'
+    '400':
+      description: Malformed body, phone number or app
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../../shared/schemas/ProblemDetails.yaml
+          example:
+            type: /problems/bad_request
+            title: Invalid request
+            status: 400
+            code: bad_request
+            detail: 1 field is invalid
+            errors:
+              - field: phone_number
+                code: invalid_format
+                message: Enter a Vietnamese mobile number
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml
