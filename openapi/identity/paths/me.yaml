@@ -72,7 +72,7 @@ delete:
 
     - **At once**: every session on every device is revoked, and the account can no longer be read or used.
     - Signing in with the same phone number later creates a new, empty account.
-    - **Later**: personal data is removed. The time limit, and what the law requires us to keep (such as invoices), is still to be decided and will be written here.
+    - **Within 30 days**: personal data is removed. Only what the law requires us to keep, such as invoices, stays, and only for as long as the law requires.
   responses:
     '204':
       description: The account is deleted and signed out everywhere.
