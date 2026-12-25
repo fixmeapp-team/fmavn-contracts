@@ -1,0 +1,71 @@
+title: Service
+description: A service that customers can book. The list shows this part; reading one service adds its options and prices.
+type: object
+required:
+  - id
+  - name
+  - icon_url
+  - image_url
+  - province_codes
+  - week_days
+  - minimum_notice_minutes
+  - maximum_days_ahead
+properties:
+  id:
+    $ref: ServiceId.yaml
+  name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  description:
+    description: Left out when there is none.
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  icon_url:
+    type:
+      - string
+      - 'null'
+    format: uri
+    examples:
+      - https://files.example.com/services/cleaning-icon.png
+  image_url:
+    type:
+      - string
+      - 'null'
+    format: uri
+    examples:
+      - https://files.example.com/services/cleaning.jpg
+  province_codes:
+    type: array
+    description: Provinces where the service is offered.
+    items:
+      $ref: ../../shared/schemas/ProvinceCode.yaml
+    examples:
+      - ['79', '01']
+  week_days:
+    type: array
+    description: Days on which a job can start.
+    items:
+      $ref: WeekDay.yaml
+  minimum_notice_minutes:
+    type: integer
+    minimum: 0
+    description: How long before its start a job must be booked.
+    examples:
+      - 120
+  maximum_days_ahead:
+    type:
+      - integer
+      - 'null'
+    minimum: 0
+    description: How many days ahead a job can be booked, counted in Vietnamese calendar days; `null` for no limit.
+    examples:
+      - 7
+examples:
+  - id: cleaning
+    name:
+      vi: Dọn dẹp nhà
+      en: House cleaning
+    icon_url: https://files.example.com/services/cleaning-icon.png
+    image_url: null
+    province_codes: ['01', '79']
+    week_days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+    minimum_notice_minutes: 120
+    maximum_days_ahead: 7

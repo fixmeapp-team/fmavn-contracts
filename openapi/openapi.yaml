@@ -38,6 +38,8 @@ tags:
       Back-office staff sign-in is not part of this contract yet. It is a follow-up; these endpoints never give a staff role.
   - name: geo
     description: Provinces and wards of Vietnam, as they are since the reform of July 2025. There are no districts (ADR 0006).
+  - name: catalog
+    description: Services on offer, their options and add-ons, and the price calculation. Staff endpoints to change them come later.
 paths:
   /v1/health:
     $ref: system/paths/health.yaml
@@ -57,6 +59,12 @@ paths:
     $ref: geo/paths/provinces.yaml
   /v1/provinces/{province_code}/wards:
     $ref: geo/paths/province-wards.yaml
+  /v1/services:
+    $ref: catalog/paths/services.yaml
+  /v1/services/{service_id}:
+    $ref: catalog/paths/service.yaml
+  /v1/services/{service_id}/price:
+    $ref: catalog/paths/service-price.yaml
 components:
   securitySchemes:
     bearer_auth:

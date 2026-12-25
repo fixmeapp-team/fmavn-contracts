@@ -1,0 +1,45 @@
+get:
+  operationId: listServices
+  tags:
+    - catalog
+  summary: List services
+  description: |
+    The services that can be booked, in the order staff chose. Filter by the province of the
+    address to show only what is offered there. No authentication, so a visitor can look around
+    before signing in.
+  security: []
+  parameters:
+    - name: filter[province_code]
+      in: query
+      description: Only services offered in this province; several codes separated by commas mean any of them. An unknown code is `400 bad_request`.
+      schema:
+        type: string
+        pattern: '^[0-9]{2}(,[0-9]{2})*$'
+      example: '79'
+    - $ref: ../../shared/parameters/Limit.yaml
+    - $ref: ../../shared/parameters/Cursor.yaml
+  responses:
+    '200':
+      description: One page of services.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ServiceList.yaml
+          example:
+            items:
+              - id: cleaning
+                name:
+                  vi: Dọn dẹp nhà
+                  en: House cleaning
+                icon_url: https://files.example.com/services/cleaning-icon.png
+                image_url: null
+                province_codes: ['01', '79']
+                week_days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+                minimum_notice_minutes: 120
+                maximum_days_ahead: 7
+            next_cursor: null
+            has_more: false
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml

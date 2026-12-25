@@ -21,6 +21,9 @@ PUBLIC_PATH_ITEMS = {
     '/v1/auth/token/refresh',
     '/v1/provinces',
     '/v1/provinces/{province_code}/wards',
+    '/v1/services',
+    '/v1/services/{service_id}',
+    '/v1/services/{service_id}/price',
 }
 OTP_REQUEST_STATUS_ITEMS = {'202', '400', '429'}
 IDENTITY_ERROR_ITEMS = {
@@ -143,6 +146,35 @@ def check_identity_rules(contract_map, problem_items):
         problem_items.append(f'identity: no response example for {sorted(missing_codes)}')
 
 
+def contains_money(contract_map, node_value):
+    if isinstance(node_value, dict):
+        ref_name = node_value.get('$ref', '')
+        if ref_name.endswith(('/MoneyAmount', '/CurrencyCode')):
+            return True
+        if ref_name:
+            return contains_money(contract_map, resolve_local_ref(contract_map, node_value))
+        return any(contains_money(contract_map, child_value) for child_value in node_value.values())
+    if isinstance(node_value, list):
+        return any(contains_money(contract_map, child_value) for child_value in node_value)
+    return False
+
+
+def check_catalog_prices(contract_map, problem_items):
+    """Only the API calculates prices, and every example adds up."""
+    price_operation = contract_map['paths']['/v1/services/{service_id}/price']['post']
+    request_content = price_operation['requestBody']['content']['application/json']
+    if contains_money(contract_map, request_content['schema']):
+        problem_items.append('catalog: the price request must not carry amounts')
+    answer_content = price_operation['responses']['200']['content']['application/json']
+    for example_name, example_item in answer_content['examples'].items():
+        price_value = example_item['value']
+        for price_line in price_value['lines']:
+            if price_line['amount'] != price_line['quantity'] * price_line['unit_price']:
+                problem_items.append(f'catalog: a line of price example {example_name} is not quantity x unit_price')
+        if price_value['total'] != sum(price_line['amount'] for price_line in price_value['lines']):
+            problem_items.append(f'catalog: the total of price example {example_name} is not the sum of its lines')
+
+
 def run_all_checks(contract_path):
     contract_map = load_contract(contract_path)
     problem_items = []
@@ -153,6 +185,7 @@ def run_all_checks(contract_path):
         check_list_shape,
         check_security_rules,
         check_identity_rules,
+        check_catalog_prices,
     ):
         check_function(contract_map, problem_items)
     return problem_items

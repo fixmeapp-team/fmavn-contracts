@@ -1,0 +1,33 @@
+title: ServiceDetail
+description: |
+  A service with everything a booking screen needs. Surcharges are not listed: they depend on
+  the start time, and the price answer names each one that applies.
+allOf:
+  - $ref: Service.yaml
+  - type: object
+    required:
+      - property_types
+      - options
+      - add_ons
+      - badges
+    properties:
+      property_types:
+        type: array
+        description: Property types used by the options, in display order; empty when the service does not ask for one.
+        items:
+          $ref: PropertyType.yaml
+      options:
+        type: array
+        description: In display order.
+        items:
+          $ref: ServiceOption.yaml
+      add_ons:
+        type: array
+        description: In display order.
+        items:
+          $ref: AddOn.yaml
+      badges:
+        type: array
+        description: In display order.
+        items:
+          $ref: ServiceBadge.yaml

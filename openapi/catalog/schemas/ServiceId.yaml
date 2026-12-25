@@ -1,0 +1,7 @@
+title: ServiceId
+description: Key of a service. A readable word that never changes, so it can stand in links (`api-naming.md` section 3).
+type: string
+maxLength: 50
+pattern: '^[a-z][a-z0-9_]*$'
+examples:
+  - cleaning

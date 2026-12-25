@@ -1,0 +1,18 @@
+title: AddOnChoice
+description: An add-on with its quantity.
+type: object
+required:
+  - add_on_id
+  - quantity
+properties:
+  add_on_id:
+    $ref: ../../shared/schemas/ResourceId.yaml
+  quantity:
+    type: integer
+    minimum: 1
+    description: At most the add-on's `maximum_quantity`.
+    examples:
+      - 2
+examples:
+  - add_on_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e60
+    quantity: 2

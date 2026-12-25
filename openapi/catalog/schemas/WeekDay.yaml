@@ -1,0 +1,13 @@
+title: WeekDay
+description: A day of the week in Vietnam (`Asia/Ho_Chi_Minh`).
+type: string
+enum:
+  - monday
+  - tuesday
+  - wednesday
+  - thursday
+  - friday
+  - saturday
+  - sunday
+examples:
+  - monday

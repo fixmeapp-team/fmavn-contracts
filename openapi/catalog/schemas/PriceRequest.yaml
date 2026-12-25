@@ -1,0 +1,31 @@
+title: PriceRequest
+description: |
+  What the customer wants to book. It has no amounts: only the API calculates prices. The
+  property type comes from the option.
+type: object
+required:
+  - option_id
+  - province_code
+  - scheduled_at
+properties:
+  option_id:
+    $ref: ../../shared/schemas/ResourceId.yaml
+  add_ons:
+    type: array
+    maxItems: 50
+    description: Each add-on at most once.
+    default: []
+    items:
+      $ref: AddOnChoice.yaml
+  province_code:
+    $ref: ../../shared/schemas/ProvinceCode.yaml
+  scheduled_at:
+    description: When the work should start.
+    $ref: ../../shared/schemas/Timestamp.yaml
+examples:
+  - option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+    add_ons:
+      - add_on_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e60
+        quantity: 2
+    province_code: '79'
+    scheduled_at: '2026-12-26T11:30:00Z'
