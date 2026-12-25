@@ -12,6 +12,9 @@ post:
 
     The answer is the same whether or not the phone number has an account, and also when the
     account is disabled, so it never tells who uses FixMeApp. An invalid phone number is `400`.
+
+    Staging and production send a real SMS. Other environments send none and return the code as
+    `test_code` instead, so testers can sign in.
   security: []
   parameters:
     - $ref: ../../shared/parameters/AcceptLanguage.yaml
@@ -31,9 +34,18 @@ post:
         application/json:
           schema:
             $ref: ../schemas/OtpChallenge.yaml
-          example:
-            expires_at: '2026-12-24T08:33:00Z'
-            resend_at: '2026-12-24T08:31:00Z'
+          examples:
+            real_sms:
+              summary: Staging and production
+              value:
+                expires_at: '2026-12-24T08:33:00Z'
+                resend_at: '2026-12-24T08:31:00Z'
+            test_environment:
+              summary: Environments without real SMS
+              value:
+                expires_at: '2026-12-24T08:33:00Z'
+                resend_at: '2026-12-24T08:31:00Z'
+                test_code: '048213'
     '400':
       description: Malformed body, phone number or app
       content:

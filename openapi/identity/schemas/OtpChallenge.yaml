@@ -15,6 +15,15 @@ properties:
       - $ref: ../../shared/schemas/Timestamp.yaml
     description: A new code may be requested from this time on, 60 seconds after the request.
     format: date-time
+  test_code:
+    type: string
+    pattern: '^[0-9]{6}$'
+    description: |
+      The generated code, only in environments that send no real SMS, such as development. Show
+      it next to the field where the person enters the code. **Staging and production never
+      send this field**; when it is missing, show nothing.
+    examples:
+      - '048213'
 examples:
   - expires_at: '2026-12-24T08:33:00Z'
     resend_at: '2026-12-24T08:31:00Z'
