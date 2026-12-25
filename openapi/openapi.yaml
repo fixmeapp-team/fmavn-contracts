@@ -40,6 +40,8 @@ tags:
     description: Provinces and wards of Vietnam, as they are since the reform of July 2025. There are no districts (ADR 0006).
   - name: catalog
     description: Services on offer, their options and add-ons, and the price calculation. Staff endpoints to change them come later.
+  - name: customer
+    description: Saved addresses of the signed-in person, to choose from when booking.
 paths:
   /v1/health:
     $ref: system/paths/health.yaml
@@ -55,6 +57,10 @@ paths:
     $ref: identity/paths/auth-sign-out.yaml
   /v1/me:
     $ref: identity/paths/me.yaml
+  /v1/me/addresses:
+    $ref: customer/paths/my-addresses.yaml
+  /v1/me/addresses/{address_id}:
+    $ref: customer/paths/my-address.yaml
   /v1/provinces:
     $ref: geo/paths/provinces.yaml
   /v1/provinces/{province_code}/wards:

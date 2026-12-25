@@ -1,0 +1,130 @@
+parameters:
+  - name: address_id
+    in: path
+    required: true
+    description: Id of the address. One of somebody else is `404`, like one that does not exist.
+    schema:
+      $ref: ../../shared/schemas/ResourceId.yaml
+get:
+  operationId: getMyAddress
+  tags:
+    - customer
+  summary: Read one of my addresses
+  description: One saved address of the signed-in person.
+  responses:
+    '200':
+      description: The address.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Address.yaml
+          example:
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e70
+            name: Nhà riêng
+            contact_name: Nguyễn Văn An
+            contact_phone_number: '+84901234567'
+            province_code: '79'
+            province_name: Thành phố Hồ Chí Minh
+            ward_code: '26740'
+            ward_name: Phường Sài Gòn
+            street: 12 Nguyễn Huệ
+            note: Cổng sau, tầng 3
+            latitude: 10.774
+            longitude: 106.7038
+            property_type_id: apartment
+            created_at: '2026-12-25T08:30:00Z'
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../../identity/responses/AccountDisabled.yaml
+    '404':
+      $ref: ../../shared/responses/NotFound.yaml
+patch:
+  operationId: updateMyAddress
+  tags:
+    - customer
+  summary: Change one of my addresses
+  description: |
+    Changes only the fields that are sent. To move an address to another province, send
+    `province_code` together with a `ward_code` of that province. Bookings made with this address
+    do not change. Rules that a schema cannot check are `422 validation_failed`:
+
+    | `field` | `code` | Reason |
+    |---|---|---|
+    | `province_code` | `unknown` | no province has this code |
+    | `ward_code` | `not_in_province` | unknown, or a ward of another province |
+    | `property_type_id` | `unknown` | no property type has this id |
+    | `latitude` | `outside_vietnam` | the point is not in Vietnam |
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/AddressUpdate.yaml
+        example:
+          note: Bấm chuông số 3
+  responses:
+    '200':
+      description: The address after the change.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Address.yaml
+          example:
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e70
+            name: Nhà riêng
+            contact_name: Nguyễn Văn An
+            contact_phone_number: '+84901234567'
+            province_code: '79'
+            province_name: Thành phố Hồ Chí Minh
+            ward_code: '26740'
+            ward_name: Phường Sài Gòn
+            street: 12 Nguyễn Huệ
+            note: Bấm chuông số 3
+            latitude: 10.774
+            longitude: 106.7038
+            property_type_id: apartment
+            created_at: '2026-12-25T08:30:00Z'
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../../identity/responses/AccountDisabled.yaml
+    '404':
+      $ref: ../../shared/responses/NotFound.yaml
+    '422':
+      description: Some fields break a rule
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../../shared/schemas/ProblemDetails.yaml
+          example:
+            type: /problems/validation_failed
+            title: Some fields are invalid
+            status: 422
+            code: validation_failed
+            detail: Choose a ward of this province
+            errors:
+              - field: ward_code
+                code: not_in_province
+                message: Choose a ward of this province
+delete:
+  operationId: deleteMyAddress
+  tags:
+    - customer
+  summary: Delete one of my addresses
+  description: Deletes the address. Bookings made with it do not change.
+  responses:
+    '204':
+      description: The address is deleted.
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../../identity/responses/AccountDisabled.yaml
+    '404':
+      $ref: ../../shared/responses/NotFound.yaml

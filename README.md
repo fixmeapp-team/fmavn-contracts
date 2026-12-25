@@ -95,7 +95,7 @@ openapi/
 │   │                       AcceptLanguage, IdempotencyKey
 │   ├── responses/          BadRequest (400) … ServiceUnavailable (503), all problem+json
 │   └── headers/            RetryAfter, CacheControl
-└── <module>/               one folder per module (system, identity, geo, catalog; booking … next)
+└── <module>/               one folder per module (system, identity, geo, catalog, customer; booking … next)
     ├── paths/              one file per path, lower-case with dashes (bookings.yaml, booking-cancel.yaml)
     └── schemas/            one file per schema, named exactly like the schema (Booking.yaml)
 ```

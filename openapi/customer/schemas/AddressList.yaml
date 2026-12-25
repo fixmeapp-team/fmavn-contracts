@@ -1,0 +1,16 @@
+title: AddressList
+description: One page of addresses.
+allOf:
+  - $ref: ../../shared/schemas/ListPage.yaml
+  - type: object
+    required:
+      - items
+    properties:
+      items:
+        type: array
+        items:
+          $ref: Address.yaml
+examples:
+  - items: []
+    next_cursor: null
+    has_more: false
