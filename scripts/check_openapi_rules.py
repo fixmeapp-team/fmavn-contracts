@@ -4,8 +4,8 @@ Usage: python3 -I scripts/check_openapi_rules.py dist/openapi.yaml
 
 Exits 1 and lists every violation when a rule is broken. Redocly lint covers OpenAPI
 validity and example-to-schema checks, and Spectral (.spectral.yaml) covers names and
-shapes. This script covers the shared components, the list of public endpoints and the
-sign-in rules.
+shapes. This script covers the shared components, the list of public endpoints, the
+sign-in rules, the price examples and the address fields.
 """
 import re
 import sys
@@ -29,6 +29,7 @@ OTP_REQUEST_STATUS_ITEMS = {'202', '400', '429'}
 IDENTITY_ERROR_ITEMS = {
     'invalid_otp', 'otp_expired', 'otp_attempts_exceeded', 'rate_limited', 'account_disabled', 'refresh_token_reused',
 }
+ADDRESS_ANSWER_ONLY_ITEMS = {'id', 'province_name', 'ward_name', 'created_at'}
 PROBLEM_MEDIA_TYPE = 'application/problem+json'
 PROBLEM_REQUIRED_ITEMS = {'type', 'title', 'status', 'code'}
 HTTP_METHOD_ITEMS = {'get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace'}
@@ -115,7 +116,9 @@ def collect_error_codes(contract_map, path_prefixes):
     for path_name, path_value in contract_map['paths'].items():
         if not path_name.startswith(path_prefixes):
             continue
-        for operation_value in path_value.values():
+        for method_name, operation_value in path_value.items():
+            if method_name not in HTTP_METHOD_ITEMS:
+                continue
             for response_value in operation_value['responses'].values():
                 content_map = resolve_local_ref(contract_map, response_value).get('content', {})
                 problem_content = content_map.get(PROBLEM_MEDIA_TYPE, {})
@@ -175,6 +178,17 @@ def check_catalog_prices(contract_map, problem_items):
             problem_items.append(f'catalog: the total of price example {example_name} is not the sum of its lines')
 
 
+def check_address_rules(contract_map, problem_items):
+    """Names come from the API, and every field of an address has a request to set it."""
+    schema_map = contract_map['components']['schemas']
+    answer_fields = set(schema_map['Address']['properties'])
+    if set(schema_map['Address']['required']) != answer_fields:
+        problem_items.append('customer: Address must require all of its fields')
+    for schema_name in ('AddressCreate', 'AddressUpdate'):
+        if set(schema_map[schema_name]['properties']) != answer_fields - ADDRESS_ANSWER_ONLY_ITEMS:
+            problem_items.append(f'customer: {schema_name} must have every field of Address except {sorted(ADDRESS_ANSWER_ONLY_ITEMS)}')
+
+
 def run_all_checks(contract_path):
     contract_map = load_contract(contract_path)
     problem_items = []
@@ -186,6 +200,7 @@ def run_all_checks(contract_path):
         check_security_rules,
         check_identity_rules,
         check_catalog_prices,
+        check_address_rules,
     ):
         check_function(contract_map, problem_items)
     return problem_items

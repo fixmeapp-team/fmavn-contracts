@@ -1,0 +1,88 @@
+title: AddressCreate
+description: |
+  A new address. It has codes only: the names of the province and ward come from the API.
+  Spaces around texts are removed, and a text of only spaces counts as empty.
+type: object
+required:
+  - name
+  - contact_name
+  - contact_phone_number
+  - province_code
+  - ward_code
+  - street
+  - latitude
+  - longitude
+properties:
+  name:
+    type: string
+    minLength: 1
+    maxLength: 50
+    description: What the customer calls this place.
+    examples:
+      - Nhà riêng
+  contact_name:
+    type: string
+    minLength: 1
+    maxLength: 100
+    description: Person to ask for at the address. It can be somebody other than the customer.
+    examples:
+      - Nguyễn Văn An
+  contact_phone_number:
+    description: Phone number of that person.
+    $ref: ../../identity/schemas/PhoneNumber.yaml
+  province_code:
+    $ref: ../../shared/schemas/ProvinceCode.yaml
+  ward_code:
+    $ref: ../../shared/schemas/WardCode.yaml
+  street:
+    type: string
+    minLength: 1
+    maxLength: 200
+    description: House number and street, without ward and province.
+    examples:
+      - 12 Nguyễn Huệ
+  note:
+    type:
+      - string
+      - 'null'
+    minLength: 1
+    maxLength: 500
+    description: Helps the partner to find the place, such as a gate, a floor or a landmark; `null` for none.
+    examples:
+      - Cổng sau, tầng 3
+  latitude:
+    type: number
+    format: double
+    minimum: -90
+    maximum: 90
+    description: Position of the pin that the customer put on the map, in degrees (WGS 84).
+    examples:
+      - 10.774
+  longitude:
+    type: number
+    format: double
+    minimum: -180
+    maximum: 180
+    description: Position of the pin that the customer put on the map, in degrees (WGS 84).
+    examples:
+      - 106.7038
+  property_type_id:
+    type:
+      - string
+      - 'null'
+    maxLength: 50
+    pattern: '^[a-z][a-z0-9_]*$'
+    description: Kind of place, one of the property types of the services (`PropertyType`). Apps use it to suggest an option; `null` when not given.
+    examples:
+      - apartment
+examples:
+  - name: Nhà riêng
+    contact_name: Nguyễn Văn An
+    contact_phone_number: '+84901234567'
+    province_code: '79'
+    ward_code: '26740'
+    street: 12 Nguyễn Huệ
+    note: Cổng sau, tầng 3
+    latitude: 10.774
+    longitude: 106.7038
+    property_type_id: apartment
