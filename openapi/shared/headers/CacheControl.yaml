@@ -1,0 +1,4 @@
+description: How long the answer may be reused, in seconds. Apps keep it on the device and ask again after that.
+schema:
+  type: string
+example: public, max-age=86400

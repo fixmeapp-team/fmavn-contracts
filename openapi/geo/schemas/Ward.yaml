@@ -1,0 +1,28 @@
+title: Ward
+description: A ward, commune or special zone, the second and last administrative level.
+type: object
+required:
+  - code
+  - name
+  - full_name
+  - province_code
+properties:
+  code:
+    $ref: ../../shared/schemas/WardCode.yaml
+  name:
+    type: string
+    description: Name without its kind, for pickers. Unique within its province.
+    examples:
+      - Ba Đình
+  full_name:
+    type: string
+    description: Official name with its kind, for addresses.
+    examples:
+      - Phường Ba Đình
+  province_code:
+    $ref: ../../shared/schemas/ProvinceCode.yaml
+examples:
+  - code: '00004'
+    name: Ba Đình
+    full_name: Phường Ba Đình
+    province_code: '01'

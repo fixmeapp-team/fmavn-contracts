@@ -1,0 +1,24 @@
+title: Province
+description: A province or centrally run city, the first of the two administrative levels.
+type: object
+required:
+  - code
+  - name
+  - full_name
+properties:
+  code:
+    $ref: ../../shared/schemas/ProvinceCode.yaml
+  name:
+    type: string
+    description: Name without its kind, for pickers.
+    examples:
+      - Hà Nội
+  full_name:
+    type: string
+    description: Official name with its kind, for addresses.
+    examples:
+      - Thành phố Hà Nội
+examples:
+  - code: '01'
+    name: Hà Nội
+    full_name: Thành phố Hà Nội

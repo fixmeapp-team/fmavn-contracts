@@ -1,0 +1,19 @@
+title: ProvinceList
+description: One page of provinces.
+allOf:
+  - $ref: ../../shared/schemas/ListPage.yaml
+  - type: object
+    required:
+      - items
+    properties:
+      items:
+        type: array
+        items:
+          $ref: Province.yaml
+examples:
+  - items:
+      - code: '01'
+        name: Hà Nội
+        full_name: Thành phố Hà Nội
+    next_cursor: null
+    has_more: false

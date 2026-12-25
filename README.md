@@ -89,12 +89,13 @@ openapi/
 ├── openapi.yaml            root: info, servers, security, tags, paths, shared components
 ├── shared/                 building blocks every module reuses
 │   ├── schemas/            ProblemDetails, FieldError, ResourceId, Timestamp, MoneyAmount,
-│   │                       CurrencyCode, LanguageCode, LocalizedText, ListPage
+│   │                       CurrencyCode, LanguageCode, LocalizedText, ListPage,
+│   │                       ProvinceCode, WardCode
 │   ├── parameters/         Limit, Cursor, Sort, SearchQuery, Include, IncludeTotal,
 │   │                       AcceptLanguage, IdempotencyKey
 │   ├── responses/          BadRequest (400) … ServiceUnavailable (503), all problem+json
-│   └── headers/            RetryAfter
-└── <module>/               one folder per module (system, identity; catalog, booking … next)
+│   └── headers/            RetryAfter, CacheControl
+└── <module>/               one folder per module (system, identity, geo; catalog, booking … next)
     ├── paths/              one file per path, lower-case with dashes (bookings.yaml, booking-cancel.yaml)
     └── schemas/            one file per schema, named exactly like the schema (Booking.yaml)
 ```

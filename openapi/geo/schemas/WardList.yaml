@@ -1,0 +1,20 @@
+title: WardList
+description: One page of the wards of a province.
+allOf:
+  - $ref: ../../shared/schemas/ListPage.yaml
+  - type: object
+    required:
+      - items
+    properties:
+      items:
+        type: array
+        items:
+          $ref: Ward.yaml
+examples:
+  - items:
+      - code: '00004'
+        name: Ba Đình
+        full_name: Phường Ba Đình
+        province_code: '01'
+    next_cursor: null
+    has_more: false

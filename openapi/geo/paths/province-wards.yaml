@@ -1,0 +1,46 @@
+get:
+  operationId: listProvinceWards
+  tags:
+    - geo
+  summary: List the wards of a province
+  description: |
+    The wards, communes and special zones of one province, sorted by name without regard to
+    accents. A province has up to 168 of them, so reading all takes up to two pages with
+    `limit=100`. `q` finds a part of the name, with or without accents. A code that is not in
+    use, such as an old one, is `404`. No authentication.
+  security: []
+  parameters:
+    - name: province_code
+      in: path
+      required: true
+      description: Code of the province.
+      schema:
+        $ref: ../../shared/schemas/ProvinceCode.yaml
+      example: '01'
+    - $ref: ../../shared/parameters/Limit.yaml
+    - $ref: ../../shared/parameters/Cursor.yaml
+    - $ref: ../../shared/parameters/SearchQuery.yaml
+  responses:
+    '200':
+      description: One page of wards.
+      headers:
+        Cache-Control:
+          $ref: ../../shared/headers/CacheControl.yaml
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/WardList.yaml
+          example:
+            items:
+              - code: '00004'
+                name: Ba Đình
+                full_name: Phường Ba Đình
+                province_code: '01'
+            next_cursor: null
+            has_more: false
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '404':
+      $ref: ../../shared/responses/NotFound.yaml
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml

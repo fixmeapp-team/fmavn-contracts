@@ -19,6 +19,8 @@ PUBLIC_PATH_ITEMS = {
     '/v1/auth/otp',
     '/v1/auth/otp/verify',
     '/v1/auth/token/refresh',
+    '/v1/provinces',
+    '/v1/provinces/{province_code}/wards',
 }
 OTP_REQUEST_STATUS_ITEMS = {'202', '400', '429'}
 IDENTITY_ERROR_ITEMS = {
