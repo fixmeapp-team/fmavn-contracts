@@ -1,0 +1,26 @@
+title: BookingStatus
+description: |
+  Where a booking stands. More values may be added, so clients show a neutral state for one
+  they do not know.
+
+  | Status | Meaning | Next |
+  |---|---|---|
+  | `new` | booked, no partner yet | `assigned`, `canceled` |
+  | `assigned` | a partner took the job | `in_progress`, `new`, `canceled` |
+  | `in_progress` | the partner started the work | `confirming` |
+  | `confirming` | the partner is done, the customer confirms | `completed` |
+  | `completed` | finished | none |
+  | `canceled` | will not happen | none |
+
+  For now the API only gives `new` and `canceled`. The endpoints for the other changes come
+  with the partner side, and may still add steps between these statuses.
+type: string
+enum:
+  - new
+  - assigned
+  - in_progress
+  - confirming
+  - completed
+  - canceled
+examples:
+  - new

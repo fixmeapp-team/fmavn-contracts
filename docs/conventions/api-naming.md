@@ -180,7 +180,7 @@ Errors use RFC 9457 problem details, `Content-Type: application/problem+json`, w
 | 401 | `unauthenticated`, `token_expired` | no or invalid token |
 | 403 | `forbidden` | signed in but not allowed |
 | 404 | `not_found` | resource missing or not visible to the caller |
-| 409 | `invalid_state`, `already_taken` | action not allowed in the current status, or lost a race |
+| 409 | `invalid_state`, `already_taken`, `price_changed` | action not allowed in the current status, lost a race, or no longer true |
 | 422 | `validation_failed` | input breaks a business rule |
 | 429 | `rate_limited` | too many requests (OTP, login) |
 | 500 | `internal_error` | server fault; includes a `trace_id` |
@@ -190,7 +190,8 @@ Errors use RFC 9457 problem details, `Content-Type: application/problem+json`, w
 ## 10. Requests and writes
 
 - `PATCH` updates only the fields sent; `null` clears a nullable field.
-- Writes that move money or create bookings accept an `Idempotency-Key` header; repeating a request with the same key returns the first result.
+- Writes that move money or create bookings accept an `Idempotency-Key` header; repeating a request with the same key returns the first result. The same key with another request is `409 idempotency_key_reused`.
+- The API calculates every amount. A request never sets one; `expected_total` on a booking is only compared.
 - Authentication: `Authorization: Bearer <access token>`.
 
 ## 11. Versioning

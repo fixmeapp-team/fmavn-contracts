@@ -1,0 +1,11 @@
+title: PaymentMethod
+description: |
+  How the customer pays (ADR 0010). More values may be added. For now a booking accepts only
+  `cash`, paid to the partner after the work.
+type: string
+enum:
+  - cash
+  - bank_transfer
+  - momo
+examples:
+  - cash

@@ -1,0 +1,61 @@
+title: BookingCreate
+description: |
+  What the customer books. The province comes from the address. The API calculates the price;
+  `expected_total` is only compared with it.
+type: object
+required:
+  - service_id
+  - option_id
+  - address_id
+  - scheduled_at
+  - payment_method
+  - expected_total
+  - currency
+properties:
+  service_id:
+    $ref: ../../catalog/schemas/ServiceId.yaml
+  option_id:
+    $ref: ../../shared/schemas/ResourceId.yaml
+  add_ons:
+    type: array
+    maxItems: 50
+    description: Each add-on at most once.
+    default: []
+    items:
+      $ref: ../../catalog/schemas/AddOnChoice.yaml
+  address_id:
+    description: One of the customer's own addresses.
+    $ref: ../../shared/schemas/ResourceId.yaml
+  scheduled_at:
+    description: When the work should start.
+    $ref: ../../shared/schemas/Timestamp.yaml
+  note:
+    type:
+      - string
+      - 'null'
+    minLength: 1
+    maxLength: 1000
+    description: What the customer wants the partner to know; `null` for nothing.
+    examples:
+      - Nhà có nuôi mèo
+  payment_method:
+    $ref: PaymentMethod.yaml
+  expected_total:
+    description: |
+      The `total` that the customer saw and agreed to. It never sets the price: when it differs
+      from the calculated total, nothing is booked and the answer is `409 price_changed`.
+    $ref: ../../shared/schemas/MoneyAmount.yaml
+  currency:
+    $ref: ../../shared/schemas/CurrencyCode.yaml
+examples:
+  - service_id: cleaning
+    option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+    add_ons:
+      - add_on_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e60
+        quantity: 2
+    address_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e70
+    scheduled_at: '2026-12-26T11:30:00Z'
+    note: Nhà có nuôi mèo
+    payment_method: cash
+    expected_total: 320000
+    currency: VND

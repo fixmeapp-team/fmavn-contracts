@@ -1,0 +1,49 @@
+title: BookingConflict
+description: |
+  The fields of `ProblemDetails`, and why a booking cannot be made now.
+  With `price_changed` the problem carries the new price, so the app can show it and ask again.
+type: object
+required:
+  - type
+  - title
+  - status
+  - code
+properties:
+  type:
+    type: string
+    format: uri-reference
+    description: Identifies the problem type; relative to the API origin.
+    examples:
+      - /problems/price_changed
+  title:
+    type: string
+    description: Short summary of the problem type, in the request language.
+    examples:
+      - Price changed
+  status:
+    type: integer
+    minimum: 400
+    maximum: 599
+    description: HTTP status code, repeated for convenience.
+    examples:
+      - 409
+  code:
+    type: string
+    pattern: '^[a-z][a-z0-9_]*$'
+    description: Stable machine-readable code that clients branch on.
+    examples:
+      - price_changed
+  detail:
+    type: string
+    description: Explanation specific to this occurrence, in the request language.
+    examples:
+      - The price is now 330,000 ₫
+  price:
+    description: The price now; only with `price_changed`.
+    $ref: ../../catalog/schemas/ServicePrice.yaml
+examples:
+  - type: /problems/too_many_open_bookings
+    title: Too many open bookings
+    status: 409
+    code: too_many_open_bookings
+    detail: You can have up to 10 open bookings

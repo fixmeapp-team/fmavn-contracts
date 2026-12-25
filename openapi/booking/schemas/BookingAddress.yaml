@@ -1,0 +1,82 @@
+title: BookingAddress
+description: Where the work is done, as it was when the booking was made. Later changes to the saved address do not show here.
+type: object
+required:
+  - contact_name
+  - contact_phone_number
+  - province_code
+  - province_name
+  - ward_code
+  - ward_name
+  - street
+  - note
+  - latitude
+  - longitude
+properties:
+  contact_name:
+    type: string
+    minLength: 1
+    maxLength: 100
+    description: Person to ask for at the address. It can be somebody other than the customer.
+    examples:
+      - Nguyễn Văn An
+  contact_phone_number:
+    description: Phone number of that person.
+    $ref: ../../identity/schemas/PhoneNumber.yaml
+  province_code:
+    $ref: ../../shared/schemas/ProvinceCode.yaml
+  province_name:
+    type: string
+    description: Official name of the province, from the API.
+    examples:
+      - Thành phố Hồ Chí Minh
+  ward_code:
+    $ref: ../../shared/schemas/WardCode.yaml
+  ward_name:
+    type: string
+    description: Official name of the ward, from the API.
+    examples:
+      - Phường Sài Gòn
+  street:
+    type: string
+    minLength: 1
+    maxLength: 200
+    description: House number and street, without ward and province.
+    examples:
+      - 12 Nguyễn Huệ
+  note:
+    type:
+      - string
+      - 'null'
+    minLength: 1
+    maxLength: 500
+    description: Helps the partner to find the place, such as a gate, a floor or a landmark; `null` for none.
+    examples:
+      - Cổng sau, tầng 3
+  latitude:
+    type: number
+    format: double
+    minimum: -90
+    maximum: 90
+    description: Position of the pin that the customer put on the map, in degrees (WGS 84).
+    examples:
+      - 10.774
+  longitude:
+    type: number
+    format: double
+    minimum: -180
+    maximum: 180
+    description: Position of the pin that the customer put on the map, in degrees (WGS 84).
+    examples:
+      - 106.7038
+examples:
+  - contact_name: Nguyễn Văn An
+    contact_phone_number: '+84901234567'
+    province_code: '79'
+    province_name: Thành phố Hồ Chí Minh
+    ward_code: '26740'
+    ward_name: Phường Sài Gòn
+    street: 12 Nguyễn Huệ
+    note: Cổng sau, tầng 3
+    latitude: 10.774
+    longitude: 106.7038

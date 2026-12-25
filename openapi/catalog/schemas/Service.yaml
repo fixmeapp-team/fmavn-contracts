@@ -10,6 +10,8 @@ required:
   - week_days
   - minimum_notice_minutes
   - maximum_days_ahead
+  - earliest_start_time
+  - latest_end_time
 properties:
   id:
     $ref: ServiceId.yaml
@@ -58,6 +60,20 @@ properties:
     description: How many days ahead a job can be booked, counted in Vietnamese calendar days; `null` for no limit.
     examples:
       - 7
+  earliest_start_time:
+    type: string
+    pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+    description: Work never starts before this time of day, in Vietnam (`Asia/Ho_Chi_Minh`).
+    examples:
+      - '07:00'
+  latest_end_time:
+    type: string
+    pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+    description: |
+      Work ends by this time on the day it starts, in Vietnam (`Asia/Ho_Chi_Minh`). The minutes of
+      the option and its add-ons count; an option without `working_minutes` counts as 120.
+    examples:
+      - '22:00'
 examples:
   - id: cleaning
     name:
@@ -69,3 +85,5 @@ examples:
     week_days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
     minimum_notice_minutes: 120
     maximum_days_ahead: 7
+    earliest_start_time: '07:00'
+    latest_end_time: '22:00'

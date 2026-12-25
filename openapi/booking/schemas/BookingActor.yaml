@@ -1,0 +1,10 @@
+title: BookingActor
+description: Who changed a booking. `system` means that it happened without a person. More values may be added.
+type: string
+enum:
+  - customer
+  - partner
+  - staff
+  - system
+examples:
+  - customer

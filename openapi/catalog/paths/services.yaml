@@ -37,6 +37,8 @@ get:
                 week_days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
                 minimum_notice_minutes: 120
                 maximum_days_ahead: 7
+                earliest_start_time: '07:00'
+                latest_end_time: '22:00'
             next_cursor: null
             has_more: false
     '400':

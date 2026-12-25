@@ -42,6 +42,8 @@ tags:
     description: Services on offer, their options and add-ons, and the price calculation. Staff endpoints to change them come later.
   - name: customer
     description: Saved addresses of the signed-in person, to choose from when booking.
+  - name: booking
+    description: Booked jobs. For now a customer can book, look and cancel; the partner side comes later.
 paths:
   /v1/health:
     $ref: system/paths/health.yaml
@@ -61,6 +63,12 @@ paths:
     $ref: customer/paths/my-addresses.yaml
   /v1/me/addresses/{address_id}:
     $ref: customer/paths/my-address.yaml
+  /v1/bookings:
+    $ref: booking/paths/bookings.yaml
+  /v1/bookings/{booking_id}:
+    $ref: booking/paths/booking.yaml
+  /v1/bookings/{booking_id}/cancel:
+    $ref: booking/paths/booking-cancel.yaml
   /v1/provinces:
     $ref: geo/paths/provinces.yaml
   /v1/provinces/{province_code}/wards:
