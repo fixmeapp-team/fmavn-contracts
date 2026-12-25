@@ -1,0 +1,43 @@
+title: PriceLine
+description: One part of a price.
+type: object
+required:
+  - type
+  - name
+  - quantity
+  - currency
+  - unit_price
+  - amount
+properties:
+  type:
+    type: string
+    enum:
+      - option
+      - add_on
+      - surcharge
+    description: Where the amount comes from.
+    examples:
+      - surcharge
+  name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  quantity:
+    type: integer
+    minimum: 1
+    examples:
+      - 1
+  currency:
+    $ref: ../../shared/schemas/CurrencyCode.yaml
+  unit_price:
+    $ref: ../../shared/schemas/MoneyAmount.yaml
+  amount:
+    description: '`quantity` × `unit_price`.'
+    $ref: ../../shared/schemas/MoneyAmount.yaml
+examples:
+  - type: surcharge
+    name:
+      vi: Phụ phí buổi tối
+      en: Evening surcharge
+    quantity: 1
+    currency: VND
+    unit_price: 20000
+    amount: 20000

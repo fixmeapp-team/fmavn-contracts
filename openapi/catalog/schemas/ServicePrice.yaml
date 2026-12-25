@@ -1,0 +1,29 @@
+title: ServicePrice
+description: |
+  The full price of a service at a start time. `total` is the sum of the `amount` of all lines.
+  Vouchers and taxes are not part of it.
+type: object
+required:
+  - lines
+  - working_minutes
+  - currency
+  - total
+properties:
+  lines:
+    type: array
+    minItems: 1
+    description: The option first, then the add-ons, then one line for each surcharge that applies.
+    items:
+      $ref: PriceLine.yaml
+  working_minutes:
+    type:
+      - integer
+      - 'null'
+    minimum: 1
+    description: Planned length of the work with all add-ons; `null` when the option has none.
+    examples:
+      - 240
+  currency:
+    $ref: ../../shared/schemas/CurrencyCode.yaml
+  total:
+    $ref: ../../shared/schemas/MoneyAmount.yaml

@@ -1,0 +1,21 @@
+title: PropertyType
+description: A kind of place where the work is done, such as an apartment or a villa.
+type: object
+required:
+  - id
+  - name
+properties:
+  id:
+    type: string
+    maxLength: 50
+    pattern: '^[a-z][a-z0-9_]*$'
+    description: Readable word that never changes.
+    examples:
+      - apartment
+  name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+examples:
+  - id: apartment
+    name:
+      vi: Căn hộ
+      en: Apartment

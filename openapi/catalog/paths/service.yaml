@@ -1,0 +1,93 @@
+get:
+  operationId: getService
+  tags:
+    - catalog
+  summary: Read a service
+  description: A service with its options, add-ons, property types and badges. A hidden service is `404`. No authentication.
+  security: []
+  parameters:
+    - name: service_id
+      in: path
+      required: true
+      schema:
+        $ref: ../schemas/ServiceId.yaml
+      example: cleaning
+  responses:
+    '200':
+      description: The service.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ServiceDetail.yaml
+          examples:
+            cleaning:
+              summary: Cleaning, by the hour and property type
+              value:
+                id: cleaning
+                name:
+                  vi: Dọn dẹp nhà
+                  en: House cleaning
+                icon_url: https://files.example.com/services/cleaning-icon.png
+                image_url: null
+                province_codes: ['01', '79']
+                week_days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+                minimum_notice_minutes: 120
+                maximum_days_ahead: 7
+                property_types:
+                  - id: apartment
+                    name:
+                      vi: Căn hộ
+                      en: Apartment
+                options:
+                  - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+                    name:
+                      vi: 2 giờ
+                      en: 2 hours
+                    property_type_id: apartment
+                    working_minutes: 120
+                    currency: VND
+                    price: 200000
+                add_ons:
+                  - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e60
+                    name:
+                      vi: Ủi đồ
+                      en: Ironing
+                    icon_url: null
+                    working_minutes: 60
+                    maximum_quantity: 3
+                    currency: VND
+                    price: 50000
+                badges:
+                  - name:
+                      vi: Có bảo hiểm
+                      en: Insured
+                    icon_url: null
+            repairs:
+              summary: Repairs, by the job
+              value:
+                id: repairs
+                name:
+                  vi: Sửa điện nước
+                  en: Repairs
+                icon_url: null
+                image_url: null
+                province_codes: ['79']
+                week_days: [monday, tuesday, wednesday, thursday, friday, saturday]
+                minimum_notice_minutes: 60
+                maximum_days_ahead: null
+                property_types: []
+                options:
+                  - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e61
+                    name:
+                      vi: Thay vòi nước
+                      en: Replace a tap
+                    property_type_id: null
+                    working_minutes: null
+                    currency: VND
+                    price: 150000
+                add_ons: []
+                badges: []
+    '404':
+      $ref: ../../shared/responses/NotFound.yaml
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml

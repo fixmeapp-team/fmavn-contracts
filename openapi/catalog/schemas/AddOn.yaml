@@ -1,0 +1,53 @@
+title: AddOn
+description: Something extra the customer can add to a booking, such as ironing or bringing cleaning tools.
+type: object
+required:
+  - id
+  - name
+  - icon_url
+  - working_minutes
+  - maximum_quantity
+  - currency
+  - price
+properties:
+  id:
+    $ref: ../../shared/schemas/ResourceId.yaml
+  name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  description:
+    description: Left out when there is none.
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  icon_url:
+    type:
+      - string
+      - 'null'
+    format: uri
+    examples:
+      - https://files.example.com/add-ons/ironing.png
+  working_minutes:
+    type: integer
+    minimum: 0
+    description: Time that one of it adds to the work; 0 when it adds none.
+    examples:
+      - 60
+  maximum_quantity:
+    type: integer
+    minimum: 1
+    description: Largest quantity in one booking; 1 when it can only be chosen or not.
+    examples:
+      - 3
+  currency:
+    $ref: ../../shared/schemas/CurrencyCode.yaml
+  price:
+    description: Price of one. It is multiplied by the quantity.
+    $ref: ../../shared/schemas/MoneyAmount.yaml
+examples:
+  - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e60
+    name:
+      vi: Ủi đồ
+      en: Ironing
+    icon_url: null
+    working_minutes: 60
+    maximum_quantity: 3
+    currency: VND
+    price: 50000

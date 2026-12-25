@@ -1,0 +1,24 @@
+title: ServiceBadge
+description: A promise shown with a service, such as "background checked".
+type: object
+required:
+  - name
+  - icon_url
+properties:
+  name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  description:
+    description: Left out when there is none.
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  icon_url:
+    type:
+      - string
+      - 'null'
+    format: uri
+    examples:
+      - https://files.example.com/badges/insured.png
+examples:
+  - name:
+      vi: Có bảo hiểm
+      en: Insured
+    icon_url: null
