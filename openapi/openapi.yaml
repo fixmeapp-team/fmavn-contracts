@@ -36,6 +36,8 @@ tags:
       4. `POST /v1/auth/sign-out` ends the session.
 
       Back-office staff sign-in is not part of this contract yet. It is a follow-up; these endpoints never give a staff role.
+  - name: geo
+    description: Provinces and wards of Vietnam, as they are since the reform of July 2025. There are no districts (ADR 0006).
 paths:
   /v1/health:
     $ref: system/paths/health.yaml
@@ -51,6 +53,10 @@ paths:
     $ref: identity/paths/auth-sign-out.yaml
   /v1/me:
     $ref: identity/paths/me.yaml
+  /v1/provinces:
+    $ref: geo/paths/provinces.yaml
+  /v1/provinces/{province_code}/wards:
+    $ref: geo/paths/province-wards.yaml
 components:
   securitySchemes:
     bearer_auth:
@@ -75,6 +81,10 @@ components:
       $ref: shared/schemas/LanguageCode.yaml
     LocalizedText:
       $ref: shared/schemas/LocalizedText.yaml
+    ProvinceCode:
+      $ref: shared/schemas/ProvinceCode.yaml
+    WardCode:
+      $ref: shared/schemas/WardCode.yaml
     ListPage:
       $ref: shared/schemas/ListPage.yaml
   parameters:
@@ -97,6 +107,8 @@ components:
   headers:
     RetryAfter:
       $ref: shared/headers/RetryAfter.yaml
+    CacheControl:
+      $ref: shared/headers/CacheControl.yaml
   responses:
     BadRequest:
       $ref: shared/responses/BadRequest.yaml

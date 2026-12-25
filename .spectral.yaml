@@ -24,7 +24,7 @@ rules:
     then:
       function: checkEnumNames
   fixme-path-format:
-    description: Paths start with /v1, use lowercase words joined by dashes, and name ids {<resource>_id} (section 2).
+    description: Paths start with /v1, use lowercase words joined by dashes, and name keys {<resource>_id} or {<resource>_code} (section 2).
     message: 'Path "{{property}}" must look like /v1/bookings/{booking_id}/cancel (section 2).'
     severity: error
     given: $.paths
@@ -32,7 +32,7 @@ rules:
       field: '@key'
       function: pattern
       functionOptions:
-        match: '^/v1(/([a-z][a-z0-9]*(-[a-z0-9]+)*|\{[a-z][a-z0-9_]*_id\}))+$'
+        match: '^/v1(/([a-z][a-z0-9]*(-[a-z0-9]+)*|\{[a-z][a-z0-9_]*_(id|code)\}))+$'
   fixme-collection-names:
     description: Collections are plural nouns (section 2).
     message: '{{error}}'

@@ -1,0 +1,8 @@
+title: WardCode
+description: |
+  Official code of a ward, commune or special zone, valid since the reform of July 2025
+  (ADR 0006). A string, because it may start with 0.
+type: string
+pattern: '^[0-9]{5}$'
+examples:
+  - '00004'

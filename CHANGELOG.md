@@ -6,6 +6,7 @@ What changed in the FixMeApp contract, for the people who build against it. The 
 
 ### Added
 
+- `geo`: `GET /v1/provinces` and `GET /v1/provinces/{province_code}/wards`, readable without signing in. `ProvinceCode` and `WardCode` are shared schemas for other modules.
 - `identity`: optional `test_code` in the answer of `POST /v1/auth/otp`. Only environments without real SMS send it, so the apps can show the code next to the code field. Staging and production never do.
 
 ## [0.1.0] - 2026-12-24

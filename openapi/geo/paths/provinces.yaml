@@ -1,0 +1,38 @@
+get:
+  operationId: listProvinces
+  tags:
+    - geo
+  summary: List provinces
+  description: |
+    The 34 provinces and centrally run cities, sorted by name without regard to accents. All
+    of them fit on one page with `limit=100`. `q` finds a part of the name, with or without
+    accents: `ha noi` finds Hà Nội. No authentication, so a visitor can choose a place first.
+  security: []
+  parameters:
+    - $ref: ../../shared/parameters/Limit.yaml
+    - $ref: ../../shared/parameters/Cursor.yaml
+    - $ref: ../../shared/parameters/SearchQuery.yaml
+  responses:
+    '200':
+      description: One page of provinces.
+      headers:
+        Cache-Control:
+          $ref: ../../shared/headers/CacheControl.yaml
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ProvinceList.yaml
+          example:
+            items:
+              - code: '01'
+                name: Hà Nội
+                full_name: Thành phố Hà Nội
+              - code: '79'
+                name: Hồ Chí Minh
+                full_name: Thành phố Hồ Chí Minh
+            next_cursor: null
+            has_more: false
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '429':
+      $ref: ../../shared/responses/RateLimited.yaml

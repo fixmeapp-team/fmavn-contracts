@@ -33,7 +33,7 @@ Wire names use normal English plurals (`categories`, `addresses`); the irregular
 
 - Prefix every path with the version: `/v1`.
 - Collections are plural nouns; one resource is the collection plus its id.
-- Path parameters are named `<resource>_id`.
+- Path parameters are named `<resource>_id`, or `<resource>_code` for resources with an official code (section 3).
 - Actions that are not plain create, update or delete are `POST` on a verb sub-path.
 - The signed-in user's own resources live under `/v1/me`.
 
@@ -56,6 +56,7 @@ Callbacks from payment gateways live under `/v1/webhooks/<provider>`.
 - Every resource has an `id`: a UUID (version 7, so ids sort by creation time) as a string.
 - Human-facing codes are separate fields with the `FMA-` prefix ([ADR 0005](../adr/0005-supported-brands.md)): `code` on a booking (`"FMA-2612-0042"`), never used as a key.
 - Catalog items that admins name may use readable slugs as `id` only if they never change (`"cleaning"`); otherwise UUIDs.
+- Provinces and wards have no `id`. Their key is the official `code` ([ADR 0006](../adr/0006-province-and-ward-geography.md)), and others refer to them with `province_code` and `ward_code`. Codes are strings, because they may start with 0.
 
 ## 4. Time
 
