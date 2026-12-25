@@ -1,0 +1,161 @@
+title: Booking
+description: |
+  A booked job. Names, address and price are kept as they were when the booking was made, so
+  later changes in the catalog or to the address do not change it.
+type: object
+required:
+  - id
+  - code
+  - status
+  - service_id
+  - service_name
+  - option_id
+  - option_name
+  - scheduled_at
+  - working_minutes
+  - address
+  - note
+  - payment_method
+  - lines
+  - currency
+  - total
+  - canceled_at
+  - canceled_by
+  - cancel_reason
+  - created_at
+properties:
+  id:
+    $ref: ../../shared/schemas/ResourceId.yaml
+  code:
+    type: string
+    pattern: '^FMA-[0-9]{4}-[0-9]{4,}$'
+    description: |
+      Number for people, to read out on the phone. Year and month of the booking in Vietnam,
+      then a number that starts again each month. Never a key: use `id`.
+    examples:
+      - FMA-2612-0042
+  status:
+    $ref: BookingStatus.yaml
+  service_id:
+    $ref: ../../catalog/schemas/ServiceId.yaml
+  service_name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  option_id:
+    $ref: ../../shared/schemas/ResourceId.yaml
+  option_name:
+    $ref: ../../shared/schemas/LocalizedText.yaml
+  scheduled_at:
+    description: When the work should start.
+    $ref: ../../shared/schemas/Timestamp.yaml
+  working_minutes:
+    type:
+      - integer
+      - 'null'
+    minimum: 1
+    description: Planned length of the work with all add-ons; `null` when the option has none.
+    examples:
+      - 240
+  address:
+    $ref: BookingAddress.yaml
+  note:
+    type:
+      - string
+      - 'null'
+    minLength: 1
+    maxLength: 1000
+    description: What the customer wants the partner to know; `null` for nothing.
+    examples:
+      - Nhà có nuôi mèo
+  payment_method:
+    $ref: PaymentMethod.yaml
+  lines:
+    type: array
+    minItems: 1
+    description: The option first, then the add-ons, then one line for each surcharge.
+    items:
+      $ref: ../../catalog/schemas/PriceLine.yaml
+  currency:
+    $ref: ../../shared/schemas/CurrencyCode.yaml
+  total:
+    description: The sum of the `amount` of all lines.
+    $ref: ../../shared/schemas/MoneyAmount.yaml
+  canceled_at:
+    type:
+      - string
+      - 'null'
+    format: date-time
+    description: UTC, like every timestamp; `null` unless the booking is canceled.
+    examples:
+      - '2026-12-25T09:10:00Z'
+  canceled_by:
+    description: '`null` unless the booking is canceled.'
+    oneOf:
+      - $ref: BookingActor.yaml
+      - type: 'null'
+  cancel_reason:
+    type:
+      - string
+      - 'null'
+    description: The words of the person who canceled. When `canceled_by` is `system`, a text in the request language. `null` unless the booking is canceled.
+    examples:
+      - Tôi bận việc đột xuất
+  created_at:
+    $ref: ../../shared/schemas/Timestamp.yaml
+examples:
+  - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e80
+    code: FMA-2612-0042
+    status: new
+    service_id: cleaning
+    service_name:
+      vi: Dọn dẹp nhà
+      en: House cleaning
+    option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+    option_name:
+      vi: 2 giờ
+      en: 2 hours
+    scheduled_at: '2026-12-26T11:30:00Z'
+    working_minutes: 240
+    address:
+      contact_name: Nguyễn Văn An
+      contact_phone_number: '+84901234567'
+      province_code: '79'
+      province_name: Thành phố Hồ Chí Minh
+      ward_code: '26740'
+      ward_name: Phường Sài Gòn
+      street: 12 Nguyễn Huệ
+      note: Cổng sau, tầng 3
+      latitude: 10.774
+      longitude: 106.7038
+    note: Nhà có nuôi mèo
+    payment_method: cash
+    lines:
+      - type: option
+        name:
+          vi: 2 giờ
+          en: 2 hours
+        quantity: 1
+        currency: VND
+        unit_price: 200000
+        amount: 200000
+      - type: add_on
+        name:
+          vi: Ủi đồ
+          en: Ironing
+        quantity: 2
+        currency: VND
+        unit_price: 50000
+        amount: 100000
+      - type: surcharge
+        name:
+          vi: Phụ phí buổi tối
+          en: Evening surcharge
+        quantity: 1
+        currency: VND
+        unit_price: 20000
+        amount: 20000
+    currency: VND
+    total: 320000
+    canceled_at: null
+    canceled_by: null
+    cancel_reason: null
+    created_at: '2026-12-25T08:30:00Z'

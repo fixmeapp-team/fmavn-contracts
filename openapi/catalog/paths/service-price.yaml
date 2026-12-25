@@ -29,6 +29,7 @@ post:
     | `scheduled_at` | `too_early` | in the past, or sooner than `minimum_notice_minutes` |
     | `scheduled_at` | `too_late` | later than `maximum_days_ahead` |
     | `scheduled_at` | `closed_day` | not on one of the `week_days` |
+    | `scheduled_at` | `outside_working_hours` | starts before `earliest_start_time`, or ends after `latest_end_time` |
   security: []
   parameters:
     - name: service_id

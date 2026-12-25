@@ -5,7 +5,7 @@ Usage: python3 -I scripts/check_openapi_rules.py dist/openapi.yaml
 Exits 1 and lists every violation when a rule is broken. Redocly lint covers OpenAPI
 validity and example-to-schema checks, and Spectral (.spectral.yaml) covers names and
 shapes. This script covers the shared components, the list of public endpoints, the
-sign-in rules, the price examples and the address fields.
+sign-in rules, the price examples, the address fields and the booking rules.
 """
 import re
 import sys
@@ -30,6 +30,9 @@ IDENTITY_ERROR_ITEMS = {
     'invalid_otp', 'otp_expired', 'otp_attempts_exceeded', 'rate_limited', 'account_disabled', 'refresh_token_reused',
 }
 ADDRESS_ANSWER_ONLY_ITEMS = {'id', 'province_name', 'ward_name', 'created_at'}
+# Amounts that a request may carry, because the API only compares them.
+COMPARED_AMOUNT_ITEMS = {('post', '/v1/bookings'): {'expected_total', 'currency'}}
+AMOUNT_NAME_PATTERN = re.compile(r'(^|_)(price|amount|total|subtotal|discount|fee|vat|currency)(_|$)')
 PROBLEM_MEDIA_TYPE = 'application/problem+json'
 PROBLEM_REQUIRED_ITEMS = {'type', 'title', 'status', 'code'}
 HTTP_METHOD_ITEMS = {'get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace'}
@@ -178,6 +181,64 @@ def check_catalog_prices(contract_map, problem_items):
             problem_items.append(f'catalog: the total of price example {example_name} is not the sum of its lines')
 
 
+def list_property_names(contract_map, node_value):
+    """The names of all fields of a schema, at every depth."""
+    node_value = resolve_local_ref(contract_map, node_value)
+    if isinstance(node_value, list):
+        return {field_name for child_value in node_value for field_name in list_property_names(contract_map, child_value)}
+    if not isinstance(node_value, dict):
+        return set()
+    property_map = node_value.get('properties', {})
+    child_items = [*property_map.values(), node_value.get('items')]
+    child_items += [node_value.get(keyword_name) for keyword_name in ('allOf', 'anyOf', 'oneOf')]
+    return set(property_map) | list_property_names(contract_map, child_items)
+
+
+def check_request_amounts(contract_map, problem_items):
+    """No request sets an amount: apps never decide what something costs."""
+    for path_name, path_value in contract_map['paths'].items():
+        for method_name, operation_value in path_value.items():
+            if method_name not in HTTP_METHOD_ITEMS or 'requestBody' not in operation_value:
+                continue
+            for content_value in operation_value['requestBody']['content'].values():
+                field_names = list_property_names(contract_map, content_value['schema'])
+                allowed_names = COMPARED_AMOUNT_ITEMS.get((method_name, path_name), set())
+                for field_name in sorted(field_names - allowed_names):
+                    if AMOUNT_NAME_PATTERN.search(field_name):
+                        problem_items.append(f'money: {method_name.upper()} {path_name} must not take {field_name}')
+
+
+def check_booking_rules(contract_map, problem_items):
+    """Booking twice by accident is impossible, and every booking example adds up."""
+    create_operation = contract_map['paths']['/v1/bookings']['post']
+    key_items = [
+        parameter_item for parameter_item in create_operation['parameters']
+        if parameter_item.get('name') == 'Idempotency-Key'
+    ]
+    if not key_items or not key_items[0].get('required'):
+        problem_items.append('booking: POST /v1/bookings must require an Idempotency-Key')
+    for example_place, booking_value in find_booking_examples(contract_map):
+        if booking_value['total'] != sum(price_line['amount'] for price_line in booking_value['lines']):
+            problem_items.append(f'booking: the total of an example of {example_place} is not the sum of its lines')
+
+
+def find_booking_examples(contract_map):
+    for path_name, path_value in contract_map['paths'].items():
+        if not path_name.startswith('/v1/bookings'):
+            continue
+        for method_name, operation_value in path_value.items():
+            if method_name not in HTTP_METHOD_ITEMS:
+                continue
+            for response_value in operation_value['responses'].values():
+                for content_value in resolve_local_ref(contract_map, response_value).get('content', {}).values():
+                    example_items = [content_value.get('example', {})]
+                    example_items += [example_item['value'] for example_item in content_value.get('examples', {}).values()]
+                    for example_value in example_items:
+                        for booking_value in example_value.get('items', [example_value.get('price', example_value)]):
+                            if 'lines' in booking_value:
+                                yield f'{method_name.upper()} {path_name}', booking_value
+
+
 def check_address_rules(contract_map, problem_items):
     """Names come from the API, and every field of an address has a request to set it."""
     schema_map = contract_map['components']['schemas']
@@ -201,6 +262,8 @@ def run_all_checks(contract_path):
         check_identity_rules,
         check_catalog_prices,
         check_address_rules,
+        check_request_amounts,
+        check_booking_rules,
     ):
         check_function(contract_map, problem_items)
     return problem_items

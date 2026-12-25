@@ -37,7 +37,7 @@ The GitHub Actions workflow [`contract-checks`](.github/workflows/contract-check
 | `npm run lint:openapi` | the contract is not valid OpenAPI, or an example does not match its schema (Redocly) |
 | `npm run lint:asyncapi` | the realtime contract is not valid AsyncAPI (AsyncAPI CLI) |
 | `npm run lint:names` | a name or shape breaks [api-naming.md](docs/conventions/api-naming.md) (Spectral) |
-| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component or a sign-in rule changed its meaning, an endpoint is public without being on the list, or a realtime message lacks the envelope, a correct name or a valid example |
+| `npm run check:rules` | a Spectral rule no longer finds its own mistake in `spectral/tests/broken-openapi.yaml`, a shared component or a sign-in rule changed its meaning, a request carries an amount, an endpoint is public without being on the list, or a realtime message lacks the envelope, a correct name or a valid example |
 | `npm run check:docs` | an ADR lacks a section or its row in the index, a relative link is dead, or a JSON example is not valid JSON |
 | `npm run check:versions` | the version differs between the contracts, `package.json` and `CHANGELOG.md` |
 | `npm run check:clients` | the Dart (`dart-dio`) or TypeScript (`typescript-fetch`) client cannot be generated or does not compile |
@@ -95,7 +95,7 @@ openapi/
 │   │                       AcceptLanguage, IdempotencyKey
 │   ├── responses/          BadRequest (400) … ServiceUnavailable (503), all problem+json
 │   └── headers/            RetryAfter, CacheControl
-└── <module>/               one folder per module (system, identity, geo, catalog, customer; booking … next)
+└── <module>/               one folder per module (system, identity, geo, catalog, customer, booking)
     ├── paths/              one file per path, lower-case with dashes (bookings.yaml, booking-cancel.yaml)
     └── schemas/            one file per schema, named exactly like the schema (Booking.yaml)
 ```

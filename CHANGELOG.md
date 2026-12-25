@@ -6,6 +6,8 @@ What changed in the FixMeApp contract, for the people who build against it. The 
 
 ### Added
 
+- `booking`: `GET` and `POST /v1/bookings`, `GET /v1/bookings/{booking_id}` and `POST /v1/bookings/{booking_id}/cancel`. Booking needs an `Idempotency-Key`, and the total the customer saw, only to compare.
+- `catalog`: a service shows its working hours, `earliest_start_time` and `latest_end_time`. A start time outside them is `422` with the code `outside_working_hours`.
 - `customer`: the person's saved addresses, `GET` and `POST /v1/me/addresses`, and `GET`, `PATCH` and `DELETE /v1/me/addresses/{address_id}`. Requests carry province and ward codes, never names.
 - `geo`: `GET /v1/provinces` and `GET /v1/provinces/{province_code}/wards`, readable without signing in. `ProvinceCode` and `WardCode` are shared schemas for other modules.
 - `catalog`: `GET /v1/services`, `GET /v1/services/{service_id}` and `POST /v1/services/{service_id}/price`, readable without signing in. Apps show the calculated price and never send or add up amounts.

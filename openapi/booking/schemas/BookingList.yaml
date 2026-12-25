@@ -1,0 +1,16 @@
+title: BookingList
+description: One page of bookings.
+allOf:
+  - $ref: ../../shared/schemas/ListPage.yaml
+  - type: object
+    required:
+      - items
+    properties:
+      items:
+        type: array
+        items:
+          $ref: Booking.yaml
+examples:
+  - items: []
+    next_cursor: null
+    has_more: false

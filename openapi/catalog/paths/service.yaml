@@ -33,6 +33,8 @@ get:
                 week_days: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
                 minimum_notice_minutes: 120
                 maximum_days_ahead: 7
+                earliest_start_time: '07:00'
+                latest_end_time: '22:00'
                 property_types:
                   - id: apartment
                     name:
@@ -75,6 +77,8 @@ get:
                 week_days: [monday, tuesday, wednesday, thursday, friday, saturday]
                 minimum_notice_minutes: 60
                 maximum_days_ahead: null
+                earliest_start_time: '07:00'
+                latest_end_time: '22:00'
                 property_types: []
                 options:
                   - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e61

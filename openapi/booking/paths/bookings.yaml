@@ -1,0 +1,287 @@
+get:
+  operationId: listBookings
+  tags:
+    - booking
+  summary: List my bookings
+  description: The bookings of the signed-in customer, newest first. A booking of somebody else never shows.
+  parameters:
+    - $ref: ../../shared/parameters/Limit.yaml
+    - $ref: ../../shared/parameters/Cursor.yaml
+    - name: filter[status]
+      in: query
+      description: Only bookings with one of these statuses, separated by commas. An unknown status is `400 bad_request`.
+      style: form
+      explode: false
+      schema:
+        type: array
+        minItems: 1
+        items:
+          $ref: ../schemas/BookingStatus.yaml
+      example:
+        - new
+        - assigned
+  responses:
+    '200':
+      description: One page of bookings.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/BookingList.yaml
+          example:
+            items:
+              - id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e80
+                code: FMA-2612-0042
+                status: new
+                service_id: cleaning
+                service_name:
+                  vi: Dọn dẹp nhà
+                  en: House cleaning
+                option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+                option_name:
+                  vi: 2 giờ
+                  en: 2 hours
+                scheduled_at: '2026-12-26T11:30:00Z'
+                working_minutes: 240
+                address:
+                  contact_name: Nguyễn Văn An
+                  contact_phone_number: '+84901234567'
+                  province_code: '79'
+                  province_name: Thành phố Hồ Chí Minh
+                  ward_code: '26740'
+                  ward_name: Phường Sài Gòn
+                  street: 12 Nguyễn Huệ
+                  note: Cổng sau, tầng 3
+                  latitude: 10.774
+                  longitude: 106.7038
+                note: Nhà có nuôi mèo
+                payment_method: cash
+                lines:
+                  - type: option
+                    name:
+                      vi: 2 giờ
+                      en: 2 hours
+                    quantity: 1
+                    currency: VND
+                    unit_price: 200000
+                    amount: 200000
+                  - type: add_on
+                    name:
+                      vi: Ủi đồ
+                      en: Ironing
+                    quantity: 2
+                    currency: VND
+                    unit_price: 50000
+                    amount: 100000
+                  - type: surcharge
+                    name:
+                      vi: Phụ phí buổi tối
+                      en: Evening surcharge
+                    quantity: 1
+                    currency: VND
+                    unit_price: 20000
+                    amount: 20000
+                currency: VND
+                total: 320000
+                canceled_at: null
+                canceled_by: null
+                cancel_reason: null
+                created_at: '2026-12-25T08:30:00Z'
+            next_cursor: null
+            has_more: false
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../../identity/responses/AccountDisabled.yaml
+post:
+  operationId: createBooking
+  tags:
+    - booking
+  summary: Book a service
+  description: |
+    Creates a booking with the status `new`.
+
+    **Price.** The API calculates it as `POST /v1/services/{service_id}/price` does, for the
+    province of the address. The app sends the total the customer agreed to as
+    `expected_total`. When the price is different now, nothing is booked and the answer is
+    `409 price_changed` with the new `price`: show it, and book again only when the customer
+    agrees.
+
+    **Booking once.** The app makes one `Idempotency-Key` for each time the customer presses
+    "Book", and keeps it until an answer arrives. No answer, a timeout or a `5xx`? Send the same
+    request with the same key again: when the first one did arrive, the answer is that booking,
+    as `201`, and there is no second one. After any `4xx` nothing is booked, and the key can be
+    used again. Keys belong to the account and are kept for 24 hours.
+
+    Choices that cannot be booked are `422 validation_failed`. `errors[].code` says why. All
+    codes of the price calculation, and:
+
+    | `field` | `code` | Reason |
+    |---|---|---|
+    | `service_id` | `not_available` | unknown or hidden |
+    | `address_id` | `not_available` | not one of the customer's addresses |
+    | `address_id` | `not_offered` | the service is not offered in the province of the address |
+    | `payment_method` | `not_available` | cannot be used yet |
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      required: true
+      description: Made by the app, a UUID is best. The same key with the same request returns the first booking.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+        pattern: '^[A-Za-z0-9_-]+$'
+      example: 3f1c9a52-6b7e-4f0e-9d0a-2c7b8e1f4a60
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/BookingCreate.yaml
+        example:
+          service_id: cleaning
+          option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+          add_ons:
+            - add_on_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e60
+              quantity: 2
+          address_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e70
+          scheduled_at: '2026-12-26T11:30:00Z'
+          note: Nhà có nuôi mèo
+          payment_method: cash
+          expected_total: 320000
+          currency: VND
+  responses:
+    '201':
+      description: The booking, new or from the first request with this key.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Booking.yaml
+          example:
+            id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e80
+            code: FMA-2612-0042
+            status: new
+            service_id: cleaning
+            service_name:
+              vi: Dọn dẹp nhà
+              en: House cleaning
+            option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+            option_name:
+              vi: 2 giờ
+              en: 2 hours
+            scheduled_at: '2026-12-26T11:30:00Z'
+            working_minutes: 240
+            address:
+              contact_name: Nguyễn Văn An
+              contact_phone_number: '+84901234567'
+              province_code: '79'
+              province_name: Thành phố Hồ Chí Minh
+              ward_code: '26740'
+              ward_name: Phường Sài Gòn
+              street: 12 Nguyễn Huệ
+              note: Cổng sau, tầng 3
+              latitude: 10.774
+              longitude: 106.7038
+            note: Nhà có nuôi mèo
+            payment_method: cash
+            lines:
+              - type: option
+                name:
+                  vi: 2 giờ
+                  en: 2 hours
+                quantity: 1
+                currency: VND
+                unit_price: 200000
+                amount: 200000
+              - type: add_on
+                name:
+                  vi: Ủi đồ
+                  en: Ironing
+                quantity: 2
+                currency: VND
+                unit_price: 50000
+                amount: 100000
+              - type: surcharge
+                name:
+                  vi: Phụ phí buổi tối
+                  en: Evening surcharge
+                quantity: 1
+                currency: VND
+                unit_price: 20000
+                amount: 20000
+            currency: VND
+            total: 320000
+            canceled_at: null
+            canceled_by: null
+            cancel_reason: null
+            created_at: '2026-12-25T08:30:00Z'
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../../identity/responses/AccountDisabled.yaml
+    '409':
+      description: Not possible now
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/BookingConflict.yaml
+          examples:
+            price_changed:
+              summary: The price is different now
+              value:
+                type: /problems/price_changed
+                title: Price changed
+                status: 409
+                code: price_changed
+                detail: The price is now 330,000 ₫
+                price:
+                  lines:
+                    - type: option
+                      name:
+                        vi: 2 giờ
+                        en: 2 hours
+                      quantity: 1
+                      currency: VND
+                      unit_price: 200000
+                      amount: 200000
+                    - type: add_on
+                      name:
+                        vi: Ủi đồ
+                        en: Ironing
+                      quantity: 2
+                      currency: VND
+                      unit_price: 50000
+                      amount: 100000
+                    - type: surcharge
+                      name:
+                        vi: Phụ phí buổi tối
+                        en: Evening surcharge
+                      quantity: 1
+                      currency: VND
+                      unit_price: 30000
+                      amount: 30000
+                  working_minutes: 240
+                  currency: VND
+                  total: 330000
+            too_many_open_bookings:
+              summary: 10 bookings are open already
+              value:
+                type: /problems/too_many_open_bookings
+                title: Too many open bookings
+                status: 409
+                code: too_many_open_bookings
+                detail: You can have up to 10 open bookings
+            idempotency_key_reused:
+              summary: The key was used for another booking
+              value:
+                type: /problems/idempotency_key_reused
+                title: Key already used
+                status: 409
+                code: idempotency_key_reused
+                detail: This key belongs to another request. Make a new one
+    '422':
+      $ref: ../../shared/responses/ValidationFailed.yaml

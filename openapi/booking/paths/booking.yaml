@@ -1,0 +1,149 @@
+parameters:
+  - name: booking_id
+    in: path
+    required: true
+    description: Id of the booking. One of somebody else is `404`, like one that does not exist.
+    schema:
+      $ref: ../../shared/schemas/ResourceId.yaml
+get:
+  operationId: getBooking
+  tags:
+    - booking
+  summary: Read a booking
+  description: One booking of the signed-in customer.
+  responses:
+    '200':
+      description: The booking.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Booking.yaml
+          examples:
+            open:
+              summary: Waiting for a partner
+              value:
+                id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e80
+                code: FMA-2612-0042
+                status: new
+                service_id: cleaning
+                service_name:
+                  vi: Dọn dẹp nhà
+                  en: House cleaning
+                option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+                option_name:
+                  vi: 2 giờ
+                  en: 2 hours
+                scheduled_at: '2026-12-26T11:30:00Z'
+                working_minutes: 240
+                address:
+                  contact_name: Nguyễn Văn An
+                  contact_phone_number: '+84901234567'
+                  province_code: '79'
+                  province_name: Thành phố Hồ Chí Minh
+                  ward_code: '26740'
+                  ward_name: Phường Sài Gòn
+                  street: 12 Nguyễn Huệ
+                  note: Cổng sau, tầng 3
+                  latitude: 10.774
+                  longitude: 106.7038
+                note: Nhà có nuôi mèo
+                payment_method: cash
+                lines:
+                  - type: option
+                    name:
+                      vi: 2 giờ
+                      en: 2 hours
+                    quantity: 1
+                    currency: VND
+                    unit_price: 200000
+                    amount: 200000
+                  - type: add_on
+                    name:
+                      vi: Ủi đồ
+                      en: Ironing
+                    quantity: 2
+                    currency: VND
+                    unit_price: 50000
+                    amount: 100000
+                  - type: surcharge
+                    name:
+                      vi: Phụ phí buổi tối
+                      en: Evening surcharge
+                    quantity: 1
+                    currency: VND
+                    unit_price: 20000
+                    amount: 20000
+                currency: VND
+                total: 320000
+                canceled_at: null
+                canceled_by: null
+                cancel_reason: null
+                created_at: '2026-12-25T08:30:00Z'
+            no_partner:
+              summary: Canceled because no partner was found
+              value:
+                id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e80
+                code: FMA-2612-0042
+                status: canceled
+                service_id: cleaning
+                service_name:
+                  vi: Dọn dẹp nhà
+                  en: House cleaning
+                option_id: 01938b6e-7c1a-7d2e-9f00-5a1b2c3d4e5f
+                option_name:
+                  vi: 2 giờ
+                  en: 2 hours
+                scheduled_at: '2026-12-26T11:30:00Z'
+                working_minutes: 240
+                address:
+                  contact_name: Nguyễn Văn An
+                  contact_phone_number: '+84901234567'
+                  province_code: '79'
+                  province_name: Thành phố Hồ Chí Minh
+                  ward_code: '26740'
+                  ward_name: Phường Sài Gòn
+                  street: 12 Nguyễn Huệ
+                  note: Cổng sau, tầng 3
+                  latitude: 10.774
+                  longitude: 106.7038
+                note: Nhà có nuôi mèo
+                payment_method: cash
+                lines:
+                  - type: option
+                    name:
+                      vi: 2 giờ
+                      en: 2 hours
+                    quantity: 1
+                    currency: VND
+                    unit_price: 200000
+                    amount: 200000
+                  - type: add_on
+                    name:
+                      vi: Ủi đồ
+                      en: Ironing
+                    quantity: 2
+                    currency: VND
+                    unit_price: 50000
+                    amount: 100000
+                  - type: surcharge
+                    name:
+                      vi: Phụ phí buổi tối
+                      en: Evening surcharge
+                    quantity: 1
+                    currency: VND
+                    unit_price: 20000
+                    amount: 20000
+                currency: VND
+                total: 320000
+                canceled_at: '2026-12-26T11:30:20Z'
+                canceled_by: system
+                cancel_reason: Không tìm được đối tác trước giờ bắt đầu
+                created_at: '2026-12-25T08:30:00Z'
+    '400':
+      $ref: ../../shared/responses/BadRequest.yaml
+    '401':
+      $ref: ../../shared/responses/Unauthenticated.yaml
+    '403':
+      $ref: ../../identity/responses/AccountDisabled.yaml
+    '404':
+      $ref: ../../shared/responses/NotFound.yaml
