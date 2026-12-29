@@ -36,3 +36,4 @@ API rules that every client follows day to day live in [`../conventions/`](../co
 | [0011](0011-flutter-for-mobile-and-web-apps.md) | Flutter for the customer and partner apps on mobile and web | Accepted |
 | [0012](0012-multi-language-apps.md) | Multi-language customer and partner apps, starting with Vietnamese and English | Accepted |
 | [0013](0013-copied-code-in-the-two-flutter-apps.md) | The two Flutter apps keep the same code as a copy, not as a shared package | Proposed |
+| [0014](0014-refresh-token-in-the-web-apps.md) | The web apps keep the refresh token in the browser's local storage | Proposed |
